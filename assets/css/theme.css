@@ -626,6 +626,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 13px; background: v
 
 /* ---------- code listings: <pre class="code"> with <span class="k|s|c|n|f"> ---------- */
 pre.code { margin: 0; font-size: 17px; line-height: 1.5; overflow: hidden; }
+pre.code.mt { margin-top: 22px; }   /* .mt must win over margin: 0 */
 .code .n { color: #FFE8A3; }
 .code .f { color: #AECBFA; }
 .code-cap { font-size: 14px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
@@ -847,6 +848,11 @@ table.dl-sched tr.s-fri td.c-lesson > ul { padding-left: 18px; }
 table.dl-sched tr.s-tue td { border-top: 2px solid var(--line); }
 table.dl-sched tr.s-fri td:not(.c-week) { border-top: 1px dashed var(--line); }
 table.dl-sched tr.s-tue:not(.k-break):not(.now) td:not(.c-week) { background: #FAFBFC; }
+/* tue-topic: same  →  one topic cell for both sessions */
+table.dl-sched td.shared.c-lesson > div:first-child, table.dl-sched td.shared.c-lesson > ul { font-weight: 700; }
+table.dl-sched td.shared.c-lesson > ul { padding-left: 18px; }
+table.dl-sched tr.s-shared:not(.k-break):not(.now) td.shared.c-lesson,
+table.dl-sched tr.s-shared:not(.k-break):not(.now) td.shared.c-act { background: transparent; }
 table.dl-sched .tba { color: var(--muted); font-style: italic; }
 table.dl-sched .mat { margin-top: 6px; font-size: 14px; }
 table.dl-sched .clo { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; margin-top: 6px; }

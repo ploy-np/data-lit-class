@@ -15,6 +15,7 @@
 #  EACH WEEK HAS TWO SESSIONS
 #    tue:        date of the Tuesday session (1 hr), e.g.  5 Jan
 #    tue-topic:  what happens on Tuesday (left out: shows "To be announced")
+#                same   Tuesday has the same topic as Friday (one merged cell)
 #    tue-kind:   break   makes Tuesday a grey "no class" row (holiday)
 #    fri:        date of the Friday session (2 hr): the lecture
 #    lesson:     the Friday lecture (a "- " list for two topics)
@@ -42,70 +43,70 @@ time: Tuesdays (1 hr) and Fridays (2 hr)
 ---
 week: 1
 tue: 5 Jan
+tue-topic: same
 fri: 8 Jan
-lesson: Introduction to Data
-note: What data literacy is; data in society and in computing; the data lifecycle; levels of measurement (nominal, ordinal, interval, ratio); data structures (tabular, JSON, CSV, time series, text); metadata
+lesson:
+- Introduction to Data Literacy
+- Data Collection
+note: What data literacy is; data in society and in computing; the data lifecycle; levels of measurement (nominal, ordinal, interval, ratio); data structures (tabular, JSON, CSV, time series, text); metadata. Primary vs. secondary data; surveys, sensors, logs, APIs, web scraping, social media data; sampling methods and bias; data quality dimensions; consent and PDPA
 activities:
 - Explore open data portals (data.go.th, Kaggle, World Bank); load a dataset in pandas
-clo: 1, 6
+- Pull data from a public API; evaluate a dataset's quality
+due: P1 dataset choice (may be a subset of a larger one for P2)
+clo: 1, 2, 6
 
 ---
 week: 2
 tue: 12 Jan
+tue-topic: same
 fri: 15 Jan
-lesson: Data Collection
-note: Primary vs. secondary data; surveys, sensors, logs, APIs, web scraping, social media data; sampling methods and bias; data quality dimensions; consent and PDPA
-activities:
-- Pull data from a public API; evaluate a dataset's quality
-due: P1 dataset choice (may be a subset of a larger one for P2)
-clo: 2, 6
-
----
-week: 3
-tue: 19 Jan
-fri: 22 Jan
-lesson: Measurements for Data Summarization I
-note: Central tendency (mean, median, mode, weighted mean); percentages, ratios, rates; choosing the right measure for each data type
+lesson: Measurements for Data Summarization
+note: Central tendency (mean, median, mode, weighted mean); percentages, ratios, rates; choosing the right measure for each data type; dispersion (range, IQR, variance, SD, CV); percentiles, z-scores; distribution shape, normal distribution; outliers; association (crosstab, correlation coefficient)
 activities:
 - Summary statistics with pandas/NumPy
-clo: 1
-
----
-week: 4
-tue: 26 Jan
-fri: 29 Jan
-lesson: Measurements for Data Summarization II
-note: Dispersion (range, IQR, variance, SD, CV); percentiles, z-scores; distribution shape, normal distribution; outliers; association (crosstab, correlation coefficient)
-activities:
 - Summarise and interpret a real dataset; box plots, histograms
 due: P1 question to answer
 clo: 1
 
 ---
+week: 3
+tue: 19 Jan
+tue-topic: same
+fri: 22 Jan
+lesson: Data Analytics I: EDA & Relationships (part 1)
+note: Types of analytics; EDA: grouping, aggregation, pivot tables; comparing groups and trends
+activities:
+- Pivot tables in Excel/pandas
+clo: 1, 2
+
+---
+week: 4
+tue: 26 Jan
+tue-topic: same
+fri: 29 Jan
+lesson: Data Analytics I: EDA & Relationships (part 2)
+note: Correlation vs. causation, confounders; simple linear regression; choosing an analysis technique for the situation
+activities:
+- Mini EDA on P1 data
+clo: 1, 2
+
+---
 week: 5
 tue: 2 Feb
+tue-topic: same
 fri: 5 Feb
 lesson: Data Visualization & Interpretation
 note: Perception principles; choosing chart types by data type and purpose (comparison, trend, distribution, relationship, part-to-whole); reading and interpreting charts; misleading graphs; colour and accessibility
 activities:
 - Build charts with matplotlib/seaborn; chart makeover
+due: P1 draft: 2–3 alternative charts/tables
 clo: 3, 4
 
 ---
 week: 6
 tue: 9 Feb
+tue-topic: same
 fri: 12 Feb
-lesson: Data Analytics I: EDA & Relationships
-note: Types of analytics; EDA: grouping, aggregation, pivot tables; comparing groups and trends; correlation vs. causation, confounders; simple linear regression; choosing an analysis technique for the situation
-activities:
-- Pivot tables in Excel/pandas; mini EDA on P1 data
-due: P1 draft: 2–3 alternative charts/tables
-clo: 1, 2
-
----
-week: 7
-tue: 16 Feb
-fri: 19 Feb
 lesson: Storytelling with Data
 note: Knowing your audience; defining the key message; narrative structure (context → conflict → resolution); decluttering and annotation; telling stories honestly
 activities:
@@ -114,19 +115,10 @@ due: P1 final chart + rationale
 clo: 3
 
 ---
-kind: break
-date: 22–26 Feb
-title: Midterm exam week: no class
-
----
-kind: exam
-lesson: Midterm Exam (date and room as announced by the faculty)
-materials: Weeks 1–7 · CLO 1, 2, 3, 4
-
----
-week: 8
-tue: 2 Mar
-fri: 5 Mar
+week: 7
+tue: 16 Feb
+tue-topic: same
+fri: 19 Feb
 lesson: Project 1 Presentations
 note: One chart, one story: justifying the choice of measure and presentation
 activities:
@@ -136,9 +128,19 @@ due: P1 submission
 clo: 1, 3, 4
 
 ---
-week: 9
-tue: 9 Mar
-fri: 12 Mar
+kind: break
+date: 22–26 Feb
+title: Midterm exam week: no class
+
+---
+kind: exam
+lesson: Midterm Exam (date and room as announced by the faculty)
+materials: Weeks 1–6 · CLO 1, 2, 3, 4
+
+---
+week: 8
+tue: 2 Mar
+fri: 5 Mar
 lesson: Data Analytics II: Preprocessing Structured Data
 note: Preprocessing pipeline; cleaning (missing values, duplicates, formats, types, dates); outliers; integration: merge/join (pandas merge, SQL JOIN, GROUP BY); transformation (normalization, standardization, log, binning, encoding); feature selection vs. feature extraction; tidy data; preprocessing log
 activities:
@@ -147,9 +149,9 @@ due: P2 kickoff: groups, expanded P1 dataset, data plan
 clo: 1, 2
 
 ---
-week: 10
-tue: 16 Mar
-fri: 19 Mar
+week: 9
+tue: 9 Mar
+fri: 12 Mar
 lesson: Data Analytics III: Text Data Preprocessing
 note: String operations, regex; cleaning social media text (URLs, mentions, hashtags, emojis, "555", slang); case folding; tokenization incl. Thai word segmentation (PyThaiNLP); stopwords; stemming/lemmatization; bag-of-words, TF-IDF; word frequency, n-grams, word clouds
 activities:
@@ -157,30 +159,44 @@ activities:
 clo: 2, 4
 
 ---
-week: 11
-tue: 23 Mar
-fri: 26 Mar
+week: 10
+tue: 16 Mar
+fri: 19 Mar
 lesson: Data Analytics IV: Dimensionality Reduction & 2D Visualization
 note: PCA (scaling, curse of dimensionality, explained variance, scree plot); t-SNE & UMAP (perplexity, n_neighbors, min_dist; PCA → 50 dims → t-SNE/UMAP); reading 2D embeddings correctly
 materials:
 - [How to Use t-SNE Effectively (Distill, 2016)](https://distill.pub/2016/misread-tsne/)
 activities:
-- Compare PCA, t-SNE and UMAP on the digits dataset and on the Week 10 TF-IDF matrix
+- Compare PCA, t-SNE and UMAP on the digits dataset and on the Week 9 TF-IDF matrix
 due: P2 clean dataset + preprocessing log
 clo: 2, 4
+
+---
+week: 11
+tue: 23 Mar
+tue-topic: Data Ethics
+fri: 26 Mar
+lesson: Dashboard Design & Data-Informed Decision-Making
+note: Data-driven vs. data-informed decisions; choosing KPIs; cognitive biases; Goodhart's law; communicating uncertainty; dashboard types; information hierarchy, layout; Stephen Few's principles; building dashboards in Power BI / Tableau Public / Looker Studio; interactivity (filters, drill-down); telling several stories in one dashboard; usability evaluation
+activities:
+- Wireframe the P2 dashboard on paper, then build it
+- P2 clinic with usability testing among groups
+due:
+- P2 wireframe + KPI list
+- P2 dashboard draft
+clo: 2, 3, 4, 5
 
 ---
 week: 12
 tue: 30 Mar
 fri: 2 Apr
-lesson:
-- Dashboard Design I
-- Data-Informed Decision-Making
-note: Data-driven vs. data-informed decisions; choosing KPIs; cognitive biases; Goodhart's law; communicating uncertainty; dashboard types; information hierarchy, layout; Stephen Few's principles
+lesson: Project 2 Presentations (1)
+note: A dashboard story told from multiple angles, ending in a recommendation
 activities:
-- Wireframe the P2 dashboard on paper
-due: P2 wireframe + KPI list
-clo: 2, 3, 5
+- Group presentations (10 min) + Q&A (5 min)
+present: P2 presentations
+due: P2 final dashboard (all groups)
+clo: 2–6
 
 ---
 week: 13
@@ -188,33 +204,7 @@ tue: 6 Apr
 tue-kind: break
 tue-topic: Chakri Day: no class
 fri: 9 Apr
-lesson: Dashboard Design II
-note: Building dashboards in Power BI / Tableau Public / Looker Studio; interactivity (filters, drill-down); telling several stories in one dashboard; usability evaluation
-activities:
-- Build the dashboard; P2 clinic with usability testing among groups
-due: P2 dashboard draft
-clo: 4, 5
-
----
-week: 14
-tue: 13 Apr
-tue-kind: break
-tue-topic: Songkran: no class
-fri: 16 Apr
-lesson:
-- Case Studies
-- Integrated Topics in Data Science
-note: COVID-19 dashboards, PM2.5, social media public opinion, COMPAS, Cambridge Analytica; AI/ML, NLP and LLMs; bias in data and algorithms; privacy, governance, PDPA/GDPR; responsible AI; careers in data
-activities:
-- Case debate; groups check their own P2 for ethics and bias
-due: P2 final dashboard
-clo: 3, 6
-
----
-week: 15
-tue: 20 Apr
-fri: 23 Apr
-lesson: Project 2 Presentations
+lesson: Project 2 Presentations (2)
 note: A dashboard story told from multiple angles, ending in a recommendation
 activities:
 - Group presentations (10 min) + Q&A (5 min)
@@ -223,6 +213,26 @@ due: P2 submission + peer evaluation
 clo: 2–6
 
 ---
+week: 14
+tue: 13 Apr
+tue-kind: break
+tue-topic: Songkran: no class
+fri: 16 Apr
+lesson: Case Studies
+note: COVID-19 dashboards, PM2.5, social media public opinion, COMPAS, Cambridge Analytica
+activities:
+- Case debate
+clo: 3, 6
+
+---
+week: 15
+tue: 20 Apr
+fri: 23 Apr
+lesson: Integrated Topics in Data Science
+note: AI/ML, NLP and LLMs; bias in data and algorithms; privacy, governance, PDPA/GDPR; responsible AI; careers in data
+clo: 3, 6
+
+---
 kind: exam
 lesson: Final Exam (date and room as announced by the faculty)
-materials: Weeks 1–14 · CLO 1–6
+materials: Weeks 1–11, 14–15 · CLO 1–6

@@ -137,12 +137,33 @@
     return '<span class="day">' + s.def.day + "</span> " + esc(s.date) + '<span class="hrs">' + s.def.hrs + "</span>" + nowTag(s);
   }
 
+  // the Friday lecture: [topic cell, lab & project cell]; rowspan > 1 when Tuesday shares it
+  function lectureCells(b, rowspan) {
+    var span = rowspan > 1 ? ' rowspan="' + rowspan + '"' : "", sh = rowspan > 1 ? " shared" : "";
+    var lesson = list(b.fields.lesson, inl) || '<span class="tba">To be announced</span>';
+    if (b.fields.note) lesson += '<div class="note">' + b.fields.note.map(inl).join("<br>") + "</div>";
+    if (b.fields.materials) lesson += '<div class="mat">' + list(b.fields.materials, inl) + "</div>";
+    var acts = list(b.fields.activities, inl);
+    (b.fields.present || []).forEach(function (e) { acts += '<div><span class="pill pink">' + inl(e) + "</span></div>"; });
+    (b.fields.due || []).forEach(function (e) { acts += '<div><span class="pill yellow">Due: ' + inl(e) + "</span></div>"; });
+    if (first(b, "clo")) acts += '<div class="clo">CLO ' + esc(first(b, "clo")) + "</div>";
+    return '<td class="c-lesson' + sh + '" data-label="Topic"' + span + ">" + lesson + "</td>" +
+      '<td class="c-act' + sh + '" data-label="Lab & project"' + span + ">" + acts + "</td>";
+  }
+
   function weekRows(b) {
     var rows = [], n = b.sessions.length;
+    // tue-topic: same  →  Tuesday and Friday share one topic cell
+    var shared = n === 2 && first(b, "tue-topic").toLowerCase() === "same" && !first(b, "tue-kind");
     b.sessions.forEach(function (s, i) {
       var cls = ["k-class", "s-" + s.def.key].concat(stateClasses(s));
       var week = i === 0 ? '<td class="c-week" data-label="Week" rowspan="' + n + '">' + esc(first(b, "week")) + "</td>" : "";
       var date = '<td class="c-date" data-label="Session">' + sessionDate(s) + "</td>";
+      if (shared) {
+        if (i === 0) cls.push("s-shared");
+        rows.push("<tr" + rowAttrs(cls, s.isNow) + ">" + week + date + (i === 0 ? lectureCells(b, n) : "") + "</tr>");
+        return;
+      }
       if (s.def.key === "tue") {
         var tkind = first(b, "tue-kind").toLowerCase(), topic = b.fields["tue-topic"];
         if (tkind && tkind !== "break") warn(lineOf(b, "tue-kind"), 'tue-kind should be break: "' + tkind + '"');
@@ -158,15 +179,7 @@
         return;
       }
       // Friday: the lecture
-      var lesson = list(b.fields.lesson, inl);
-      if (b.fields.note) lesson += '<div class="note">' + b.fields.note.map(inl).join("<br>") + "</div>";
-      if (b.fields.materials) lesson += '<div class="mat">' + list(b.fields.materials, inl) + "</div>";
-      var acts = list(b.fields.activities, inl);
-      (b.fields.present || []).forEach(function (e) { acts += '<div><span class="pill pink">' + inl(e) + "</span></div>"; });
-      (b.fields.due || []).forEach(function (e) { acts += '<div><span class="pill yellow">Due: ' + inl(e) + "</span></div>"; });
-      if (first(b, "clo")) acts += '<div class="clo">CLO ' + esc(first(b, "clo")) + "</div>";
-      rows.push("<tr" + rowAttrs(cls, s.isNow) + ">" + week + date + '<td class="c-lesson" data-label="Topic">' + lesson + "</td>" +
-        '<td class="c-act" data-label="Lab & project">' + acts + "</td></tr>");
+      rows.push("<tr" + rowAttrs(cls, s.isNow) + ">" + week + date + lectureCells(b, 1) + "</tr>");
     });
     return rows.join("");
   }
