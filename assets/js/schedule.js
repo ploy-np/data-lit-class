@@ -1,7 +1,7 @@
-/* Weekly schedule: reads schedule/<semester>.txt and builds the table in index.html.
+/* Weekly schedule: reads schedule/<semester>.txt and builds the table in schedule.html.
    Each week has two sessions: Tuesday (1 hr) and Friday (2 hr, the lecture).
    The text format is described at the top of each .txt file. No dependencies.
-   Page set-up (in index.html):  <body data-semester="2026-2nd" data-repo="owner/repo">
+   Page set-up (in schedule.html):  <body data-semester="2026-2nd" data-repo="owner/repo">
    URL options:  ?s=2025-2nd  opens an archived semester;  ?today=2027-01-13  fakes today's date. */
 (function () {
   "use strict";
@@ -232,7 +232,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.text(); })
     .then(render)
     .catch(function (e) {
-      var hint = location.protocol === "file:" ? " Opened from a file: run  python3 -m http.server  in this folder and open http://localhost:8000/" : "";
+      var hint = location.protocol === "file:" ? " Opened from a file: run  python3 -m http.server  in this folder and open http://localhost:8000/schedule.html" : "";
       $("sched-body").innerHTML = '<tr><td colspan="4">Could not load ' + esc(file) + " (" + esc(String(e.message || e)) + ")." + esc(hint) + "</td></tr>";
     });
 })();

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10 · Dimensionality Reduction &amp; 2D Visualization · 2301266 Elementary Data Literacy</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2301266 · Data Literacy · Week 10"
+      data-pdf="pdf/w10-dim-reduction.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ===================================================== TITLE -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2301266 Elementary Data Literacy · Week 10</div>
+    <h1>Data Analytics IV: Dimensionality Reduction &amp; 2D Visualization</h1>
+    <div class="subtitle">PCA, t-SNE and UMAP, and how to read the maps they draw</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 1: HOOK + DIGITS (~16 min) -->
+<section class="slide">
+  <h2>"Can we see our customers and our reviews?"</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <table class="dt full compare">
+        <tr><th>Table</th><th>Rows</th><th>Columns</th></tr>
+        <tr><td>Customers (Week 8)</td><td>849</td><td>5</td></tr>
+        <tr><td>Reviews, TF-IDF (Week 9)</td><td>1,276</td><td>87</td></tr>
+        <tr><td>Real review sets</td><td>10,000+</td><td>thousands</td></tr>
+      </table>
+      <div class="think">
+        <div class="label"><i data-icon="chat"></i> THINK · 2 MIN</div>
+        <p>A scatter plot shows 2 columns. How would you show 87?</p>
+        <div class="hint">Try: all pairs of columns? Pick 2 columns? Something else?</div>
+      </div>
+    </div>
+    <p class="small muted mt fragment">87 columns give 3,741 pairs of scatter plots. And no single pair shows the whole table.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>explain why PCA's directions are eigenvectors of the covariance matrix, and read explained variance, a scree plot and loadings</span></li>
+      <li><span>say why you scale columns before PCA</span></li>
+      <li><span>explain what t-SNE and UMAP keep, and set perplexity and n_neighbors</span></li>
+      <li><span>say what a 2D map can show and what it cannot</span></li>
+      <li><span>map the shop's reviews and describe the groups correctly</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Three methods, one goal</h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node white">Table<small>n rows × many columns</small></div>
+      <div class="arrow"></div>
+      <div class="flow vertical" style="gap:10px">
+        <div class="node blue fragment" data-step="1">PCA<small>straight-line projection; keeps the largest spread</small></div>
+        <div class="node green fragment" data-step="2">t-SNE<small>keeps each point's nearest neighbours</small></div>
+        <div class="node yellow fragment" data-step="3">UMAP<small>keeps neighbours, faster, a little more global shape</small></div>
+      </div>
+      <div class="arrow"></div>
+      <div class="node">2D map<small>one dot per row</small></div>
+    </div>
+    <p class="small muted mt-lg fragment" data-step="4">Every method <b>loses</b> information. The question today: <b>what does each one keep, and what can we read from the map?</b></p>
+  </div>
+</section>
+
+<section class="slide divider" data-title="Warm-up: a digit is 64 numbers">
+  <p class="tagline">We start with data where we know the right answer.</p>
+</section>
+
+<section class="slide">
+  <h2>A handwritten digit is 64 numbers</h2>
+  <div class="content">
+    <div class="cols" style="grid-template-columns:auto 1fr;gap:56px">
+      <table class="mgrid sm">
+<tr><td>0</td><td>0</td><td class="b">5</td><td class="bb">13</td><td class="b">9</td><td class="b">1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td class="bb">13</td><td class="bb">15</td><td class="bb">10</td><td class="bb">15</td><td class="b">5</td><td>0</td></tr>
+<tr><td>0</td><td class="b">3</td><td class="bb">15</td><td class="b">2</td><td>0</td><td class="bb">11</td><td class="b">8</td><td>0</td></tr>
+<tr><td>0</td><td class="b">4</td><td class="bb">12</td><td>0</td><td>0</td><td class="b">8</td><td class="b">8</td><td>0</td></tr>
+<tr><td>0</td><td class="b">5</td><td class="b">8</td><td>0</td><td>0</td><td class="b">9</td><td class="b">8</td><td>0</td></tr>
+<tr><td>0</td><td class="b">4</td><td class="bb">11</td><td>0</td><td class="b">1</td><td class="bb">12</td><td class="b">7</td><td>0</td></tr>
+<tr><td>0</td><td class="b">2</td><td class="bb">14</td><td class="b">5</td><td class="bb">10</td><td class="bb">12</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td class="b">6</td><td class="bb">13</td><td class="bb">10</td><td>0</td><td>0</td><td>0</td></tr>
+      </table>
+      <div>
+        <ul class="clean small">
+          <li>8 × 8 pixels, each from 0 (white) to 16 (black)</li>
+          <li>One digit = <b>one row with 64 columns</b></li>
+          <li>The data set: 1,797 digits, labels 0–9 (<code>sklearn.datasets.load_digits</code>)</li>
+        </ul>
+        <figure class="fig mt"><img src="assets/fig/w10/digits-examples.svg" alt="One example image of each digit 0 to 9"></figure>
+        <div class="think mt fragment">
+          <div class="label"><i data-icon="code"></i> LIVE DEMO · 4 MIN</div>
+          <p style="font-size:20px">Notebook <code>w10-demo</code>, part 1: load the digits, show one image and its 64 numbers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Too many columns: three problems</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card fragment"><h3>We cannot see it</h3><p>Our eyes read 2 axes, maybe 3. A table with 64 or 87 columns has no picture.</p></div>
+      <div class="card fragment"><h3>The space is empty</h3><p>Split each column into 10 bins: 2 columns give 100 cells, 64 columns give 10<sup>64</sup>. Our 1,797 digits fill almost none of them.</p></div>
+      <div class="card fragment"><h3>Distances look alike</h3><p>With many columns, the nearest and the farthest point are at similar distances. "Close" means less.</p></div>
+    </div>
+    <p class="small muted mt fragment">This is called the <b>curse of dimensionality</b>. Reducing to a few columns helps us look, and often helps later analysis too.</p>
+  </div>
+</section>
+
+<!-- ===================================================== PART 2: PCA (~25 min) -->
+<section class="slide divider" data-title="PCA: principal component analysis">
+  <p class="tagline">Turn the axes to where the data spreads most.</p>
+</section>
+
+<section class="slide">
+  <h2>The idea: the direction of the largest spread</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <ul class="clean small">
+        <li><b>PC1</b> = the direction along which the points spread the most</li>
+        <li class="fragment"><b>PC2</b> = the direction with the most spread that is <b>at right angles</b> to PC1</li>
+        <li class="fragment">Each point gets new coordinates: its position along PC1, PC2, …</li>
+        <li class="fragment">Keep the first 2 → a 2D map that keeps as much spread as possible</li>
+      </ul>
+      <figure class="fig"><img src="assets/fig/w10/pca-cloud.svg" alt="A tilted cloud of points with a long arrow PC1 along the cloud and a short arrow PC2 across it"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>PCA in four steps</h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node blue fragment" data-step="1">1. Centre<small>subtract each column's mean</small></div>
+      <div class="arrow fragment" data-step="2"></div>
+      <div class="node blue fragment" data-step="2">2. Covariance<small>how columns move together</small></div>
+      <div class="arrow fragment" data-step="3"></div>
+      <div class="node blue fragment" data-step="3">3. Eigenvectors<small>the directions PC1, PC2, …</small></div>
+      <div class="arrow fragment" data-step="4"></div>
+      <div class="node blue fragment" data-step="4">4. Project<small>new coordinates</small></div>
+    </div>
+    <div class="eq mt-lg fragment" data-step="5">
+      \[ Z \;=\; X_{\text{centred}}\, W_k \qquad\quad \text{share of PC}_j = \frac{\lambda_j}{\lambda_1 + \lambda_2 + \dots + \lambda_p} \]
+    </div>
+    <p class="small muted mt fragment" data-step="5">\(W_k\): the first \(k\) eigenvectors as columns · \(\lambda_j\): the variance along PC\(j\) (its eigenvalue). You will not compute this by hand: <code>PCA(n_components=2).fit_transform(X)</code>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Why eigenvectors? PCA as an optimisation</h2>
+  <div class="content">
+    <ul class="clean small">
+      <li>Project the centred data onto a unit direction \(w\). The variance of the new column is
+        \[ \operatorname{Var}(Xw) \;=\; w^\top S\, w, \qquad S = \tfrac{1}{n-1}\,X_{\text{centred}}^\top X_{\text{centred}} \]</li>
+      <li class="fragment" data-step="1">PC1 solves \(\;\max_w\; w^\top S w\;\) subject to \(\;w^\top w = 1\).
+        Set the gradient of the Lagrangian to zero:
+        \[ \nabla_w\big[\,w^\top S w - \lambda\,(w^\top w - 1)\big] = 2Sw - 2\lambda w = 0 \;\;\Longrightarrow\;\; S w = \lambda w \]</li>
+      <li class="fragment" data-step="2">So \(w\) is an <b>eigenvector</b> of \(S\), and its variance is \(w^\top S w = \lambda\,w^\top w = \lambda\). The largest variance comes from the <b>largest eigenvalue</b> \(\lambda_1\).</li>
+      <li class="fragment" data-step="3">PC2: the same problem with \(w \perp \text{PC1}\) added, which gives the 2nd eigenvector and \(\lambda_2\). This is why "share of PC\(j\)" \(= \lambda_j / \sum \lambda\).</li>
+    </ul>
+    <p class="small muted mt fragment" data-step="4">In practice, sklearn uses the SVD \(X_{\text{centred}} = U\Sigma V^\top\): the PCs are the columns of \(V\), and \(\lambda_j = \sigma_j^2/(n-1)\). This is more stable than forming \(S\).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Worked example: a 2 × 2 covariance</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <div class="eq">\[ S = \begin{pmatrix} 3 & 2 \\ 2 & 3 \end{pmatrix} \]</div>
+        <p class="small">Two scaled columns that move together (covariance 2).</p>
+        <div class="think mt">
+          <div class="label"><i data-icon="chat"></i> YOUR TURN · 3 MIN</div>
+          <p style="font-size:20px">Find \(\lambda_1, \lambda_2\), the directions PC1 and PC2, and the share of variance PC1 keeps.</p>
+          <div class="hint">Solve \(\det(S - \lambda I) = 0\).</div>
+        </div>
+      </div>
+      <div class="fragment" data-step="1">
+        <div class="block info">
+          <div class="block-title">Answer</div>
+          <div class="block-body small">
+            \((3-\lambda)^2 - 4 = 0 \;\Rightarrow\; \lambda_1 = 5,\; \lambda_2 = 1\)<br>
+            PC1 \(= \tfrac{1}{\sqrt2}(1,\,1)\): both columns together<br>
+            PC2 \(= \tfrac{1}{\sqrt2}(1,\,-1)\): the difference between them<br>
+            PC1 keeps \(5/(5+1) \approx 83\%\)
+          </div>
+        </div>
+        <p class="small muted mt">This is the tilted cloud from the start of Part 2: two columns that move together carry mostly one piece of information.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How much does each PC keep?</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w10/digits-scree.svg" alt="Scree plot for the digits: bars for each component's share of variance, a line for the cumulative share reaching 90% at 31 components"></figure>
+      <ul class="clean small">
+        <li>Digits, after scaling: PC1 keeps <b>12.0%</b>, PC2 <b>9.6%</b></li>
+        <li>A 2D PCA plot shows only <b>21.6%</b> of the spread</li>
+        <li>We need <b>31 PCs</b> (of 64) to keep 90%</li>
+        <li>The <b>scree plot</b>: look for the "elbow" where the bars flatten</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The digits in PC1 and PC2</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w10/digits-pca.svg" alt="PCA of the digits: grey points with labels at each digit's centre; 0, 6 and 4 sit apart, the others overlap in the middle"></figure>
+      <div>
+        <ul class="clean small">
+          <li>0, 6 and 4 sit at the edges</li>
+          <li>1, 5, 8 and 9 overlap in the middle</li>
+          <li>A straight-line projection cannot pull curved groups apart</li>
+        </ul>
+        <div class="think mt">
+          <div class="label"><i data-icon="chat"></i> YOUR TURN · 3 MIN</div>
+          <p style="font-size:20px">From the scree plot: what share of the spread do we <b>not</b> see in this picture?</p>
+          <p class="answer fragment">100% − 21.6% = 78.4%. Overlap in 2D does not prove the digits are similar in 64D.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Back to the shop: PCA on customers</h2>
+  <div class="content">
+    <figure class="fig"><img src="assets/fig/w10/customers-pca-scaling.svg" alt="Two PCA plots of 849 customers. Without scaling PC1 explains 100%; with scaling PC1 explains 41% and loyal, gift and one-time customers separate"></figure>
+    <ul class="clean small mt">
+      <li class="fragment"><b>Without scaling</b>: PC1 = 100%, and PC1 is just <code>total_spend</code>. Its SD is ฿2,561; the SD of <code>n_orders</code> is 3.0</li>
+      <li class="fragment"><b>With StandardScaler</b>: each column has SD 1. Loyal, gift and one-time customers move apart</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Loadings: what each PC is made of</h2>
+  <div class="content">
+    <div class="cols">
+      <table class="dt full compare" style="text-align:center">
+        <tr><th style="text-align:left">column (scaled)</th><th>PC1 (41%)</th><th>PC2 (30%)</th></tr>
+        <tr><td style="text-align:left">total_spend</td><td class="good">0.61</td><td>0.19</td></tr>
+        <tr><td style="text-align:left">n_orders</td><td>−0.08</td><td class="good">0.70</td></tr>
+        <tr><td style="text-align:left">recency_days</td><td>−0.03</td><td class="good">−0.68</td></tr>
+        <tr><td style="text-align:left">avg_items</td><td class="good">0.54</td><td>−0.02</td></tr>
+        <tr><td style="text-align:left">gift_share</td><td class="good">0.57</td><td>−0.12</td></tr>
+      </table>
+      <div>
+        <div class="block info fragment">
+          <div class="block-title">PC1: "big gift baskets"</div>
+          <div class="block-body small">High spend, many items per order, mostly gift orders.</div>
+        </div>
+        <div class="block info mt fragment">
+          <div class="block-title">PC2: "orders often, ordered recently"</div>
+          <div class="block-body small">Many orders and few days since the last one (recency has a minus sign).</div>
+        </div>
+      </div>
+    </div>
+    <p class="small muted mt fragment">A PC is a <b>new column</b> built from the old ones: this is feature extraction (Week 8). Name it from its largest loadings.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px"><code>recency_days</code> has loading <b>−0.68</b> on PC2, and <code>n_orders</code> has <b>+0.70</b>. A customer has a <b>high PC2 score</b>. They…</div>
+        <ol class="options">
+          <li><b>A</b>ordered a long time ago</li>
+          <li class="correct fragment" data-step="1"><b>B</b>ordered recently and often</li>
+          <li><b>C</b>spend little</li>
+          <li><b>D</b>could be anything: the minus sign means recency does not count</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w10/check-loading-sign.svg" alt="PC2 score against n_orders rises (loading +0.70); PC2 score against recency_days falls (loading −0.68)"></figure>
+        <p class="small mt">PC2 score ≈ 0.70 × n_orders − 0.68 × recency_days + … (scaled). High PC2 = <b>many orders and few days</b> since the last one.</p>
+        <p class="small muted">A minus sign means "goes the other way", not "does not count". The sign of a whole PC can flip between runs, so read the signs relative to each other. C: total_spend has only 0.19 on PC2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 2: PCA on digits and customers</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 5 MIN</div>
+        <p style="font-size:22px">Notebook <code>w10-demo</code>, part 2</p>
+        <ul class="clean small">
+          <li>Scree plot: find the 90% point</li>
+          <li>Customers with and without scaling</li>
+          <li>Print the loadings table</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:15px"><span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+<span class="k">from</span> sklearn.decomposition <span class="k">import</span> PCA
+
+Xs  = <span class="f">StandardScaler</span>().<span class="f">fit_transform</span>(customers)
+pca = <span class="f">PCA</span>(n_components=<span class="n">2</span>).<span class="f">fit</span>(Xs)
+Z   = pca.<span class="f">transform</span>(Xs)               <span class="c"># 849 × 2</span>
+
+pca.explained_variance_ratio_          <span class="c"># [0.41, 0.30]</span>
+pd.<span class="f">DataFrame</span>(pca.components_.T,
+             index=customers.columns)   <span class="c"># loadings</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">PCA on the raw customer table says PC1 explains <b>100%</b> of the variance. What does this mean?</div>
+        <ol class="options">
+          <li><b>A</b>The customers really differ in only one way</li>
+          <li class="correct fragment" data-step="1"><b>B</b>One column with large units (baht) dominates; scale the columns first</li>
+          <li><b>C</b>PCA worked perfectly: no information was lost</li>
+          <li><b>D</b>Two columns are identical</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w10/check-variance-share.svg" alt="Share of total variance per column: raw, total_spend has 100% and the other four less than 0.1% each; after StandardScaler each has 20%"></figure>
+        <p class="small mt">Total variance = the sum of the column variances = \(\lambda_1 + \dots + \lambda_p\). Raw, <code>total_spend</code> alone is <b>99.97%</b> of it, so PC1 just copies that column.</p>
+        <p class="small muted">After scaling every column counts the same, and PC1 keeps 41%: the customers differ in several ways (A and C are wrong).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BREAK -->
+<section class="slide plain" style="background:var(--surface)">
+  <div class="content" style="align-items:center;text-align:center">
+    <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
+    <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
+    <p class="lead muted">Back in 10 minutes: maps that pull the digits apart, and how they can mislead you.</p>
+    <div class="mt"><span class="timer" data-minutes="10"></span></div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 3: t-SNE (~17 min) -->
+<section class="slide divider" data-title="t-SNE: keep the neighbours together">
+  <p class="tagline">Forget the far points; place near points near.</p>
+</section>
+
+<section class="slide">
+  <h2>t-SNE in three steps</h2>
+  <div class="content">
+    <ol class="exlist">
+      <li class="fragment"><div><b>In the original space</b> (64 columns): for each point, give every other point a score for "how likely it is my neighbour". Close points get high scores.</div></li>
+      <li class="fragment"><div><b>In 2D</b>: start with the points in random places, and compute the same scores.</div></li>
+      <li class="fragment"><div><b>Move the points</b> a little at a time until the 2D scores match the original scores. Points that were neighbours end up close together.</div></li>
+    </ol>
+    <div class="block alert mt fragment">
+      <div class="block-title">What t-SNE does not try to keep</div>
+      <div class="block-body small">Distances between <b>far</b> points, and the <b>size</b> and <b>density</b> of groups. Remember this for Part 5.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>t-SNE in symbols</h2>
+  <div class="content">
+    <div class="cols">
+      <ul class="clean small">
+        <li><b>Original space</b>: a Gaussian around each point
+          \[ p_{j\mid i} = \frac{\exp(-\lVert x_i - x_j\rVert^2 / 2\sigma_i^2)}{\sum_{k\ne i}\exp(-\lVert x_i - x_k\rVert^2 / 2\sigma_i^2)}, \quad p_{ij} = \frac{p_{j\mid i} + p_{i\mid j}}{2n} \]
+          \(\sigma_i\) is chosen so that \(2^{H(P_i)} = \) <b>perplexity</b>: roughly the number of neighbours.</li>
+        <li class="fragment" data-step="1"><b>2D</b>: a Student-t curve (the "t"), with heavy tails
+          \[ q_{ij} = \frac{(1 + \lVert y_i - y_j\rVert^2)^{-1}}{\sum_{k\ne l}(1 + \lVert y_k - y_l\rVert^2)^{-1}} \]</li>
+        <li class="fragment" data-step="2"><b>Move the points</b>: gradient descent on the \(y_i\) to minimise
+          \[ C = \mathrm{KL}(P\,\Vert\,Q) = \sum_{i\ne j} p_{ij}\log\frac{p_{ij}}{q_{ij}} \]</li>
+      </ul>
+      <div class="block alert fragment" data-step="3">
+        <div class="block-title">Why far distances are not kept</div>
+        <div class="block-body small">
+          <div class="cline small">\(p_{ij}\) large, \(q_{ij}\) small (neighbours drawn far apart): <b>large</b> cost</div>
+          <div class="xline small">\(p_{ij}\approx 0\), \(q_{ij}\) large (far points drawn close): cost \(\approx 0\)</div>
+          <p class="small mt">KL is not symmetric: it protects neighbours only. And each \(\sigma_i\) adapts to local density, so <b>sizes</b> are lost too. Part 5 shows both.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">Two digits are far apart in the data (\(p_{ij} \approx 0\)), but t-SNE draws them <b>next to each other</b>. How much does the cost \(C\) go up?</div>
+        <ol class="options">
+          <li><b>A</b>A lot: t-SNE will move them apart</li>
+          <li class="correct fragment" data-step="1"><b>B</b>Almost nothing, so closeness between groups is not evidence</li>
+          <li><b>C</b>The same as for splitting two neighbours</li>
+          <li><b>D</b>It cannot happen: t-SNE keeps all distances</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w10/check-kl-cost.svg" alt="Cost of one pair against its distance on the map, from a t-SNE run on 500 digits: the neighbour pair's cost rises steeply with distance; the far pair's cost stays at zero"></figure>
+        <p class="small mt">Each pair adds \(p_{ij}\log(p_{ij}/q_{ij})\). With \(p_{ij}\approx 0\) the term is \(\approx 0\) <b>wherever</b> the pair is drawn. Only neighbours (large \(p_{ij}\)) pay for being drawn apart.</p>
+        <p class="small muted">So t-SNE keeps neighbours, and the gaps between groups are not checked. This is Test 2 in Part 5.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Perplexity: how many neighbours each point looks at</h2>
+  <div class="content">
+    <figure class="fig"><img src="assets/fig/w10/digits-tsne-perplexity.svg" alt="t-SNE of the digits at perplexity 5, 30 and 100"></figure>
+    <ul class="clean small mt">
+      <li class="fragment"><b>5</b>: each point looks at very few neighbours → many small, broken pieces</li>
+      <li class="fragment"><b>30</b> (default): clear groups for this data</li>
+      <li class="fragment"><b>100</b>: more of the overall shape, groups closer together</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 3: t-SNE on the digits</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 5 MIN</div>
+        <p style="font-size:22px">Notebook <code>w10-demo</code>, part 3</p>
+        <ul class="clean small">
+          <li>Run with perplexity 5, 30, 100</li>
+          <li>Run twice with different <code>random_state</code>: the picture turns and flips</li>
+          <li>Common practice: PCA to 30–50 columns first (faster, less noise)</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:15px"><span class="k">from</span> sklearn.manifold <span class="k">import</span> TSNE
+
+X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span class="f">fit_transform</span>(Xs)
+<span class="k">for</span> p <span class="k">in</span> [<span class="n">5</span>, <span class="n">30</span>, <span class="n">100</span>]:
+    T = <span class="f">TSNE</span>(n_components=<span class="n">2</span>, perplexity=p,
+             random_state=<span class="n">0</span>).<span class="f">fit_transform</span>(X30)
+    <span class="f">plot_map</span>(T, labels=digits.target,
+             title=f<span class="s">"perplexity={p}"</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">At perplexity 5, one group of reviews splits into three small islands. At 30 and 50 it is one group. What do you report?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>Three types of review: the small islands are the detail</li>
+        <li class="correct fragment" data-step="1"><b>B</b>One group: report only groups that stay across settings and seeds</li>
+        <li><b>C</b>Use perplexity 5, because it shows the most groups</li>
+        <li><b>D</b>t-SNE failed; use PCA instead</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A and C: very low perplexity breaks groups into pieces, even in random data (Part 5). D: t-SNE did its job; the setting was too low.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 4: UMAP (~11 min) -->
+<section class="slide divider" data-title="UMAP: a neighbour graph, then a layout">
+  <p class="tagline">Similar idea to t-SNE, faster, with two settings to know.</p>
+</section>
+
+<section class="slide">
+  <h2>UMAP in two steps</h2>
+  <div class="content">
+    <div class="cols">
+      <ol class="exlist">
+        <li><div><b>Build a graph</b>: connect each point to its <code>n_neighbors</code> nearest points. Closer pairs get stronger links.</div></li>
+        <li><div><b>Lay out the graph in 2D</b>: linked points pull together, unlinked points push apart. <code>min_dist</code> sets how tightly points may pack.</div></li>
+      </ol>
+      <figure class="fig"><img src="assets/fig/w10/digits-umap-neighbors.svg" alt="UMAP of the digits with n_neighbors 5, 15 and 100"></figure>
+    </div>
+    <ul class="clean small mt fragment">
+      <li>Small <code>n_neighbors</code> (5): local detail, more pieces. Large (100): more of the overall shape.</li>
+      <li>Faster than t-SNE on large data, and it can place <b>new</b> points on an existing map (<code>.transform</code>).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The same digits, three methods</h2>
+  <div class="content">
+    <figure class="fig"><img src="assets/fig/w10/digits-three-methods.svg" alt="The digits mapped with PCA, t-SNE and UMAP"></figure>
+    <table class="dt full compare mt" style="font-size:17px">
+      <tr><th></th><th>PCA</th><th>t-SNE</th><th>UMAP</th></tr>
+      <tr><td class="rowhead">Keeps</td><td>largest spread (global)</td><td>near neighbours (local)</td><td>neighbours + some global shape</td></tr>
+      <tr><td class="rowhead">Axes mean something?</td><td class="good">yes: loadings</td><td class="bad">no</td><td class="bad">no</td></tr>
+      <tr><td class="rowhead">Same result every run?</td><td class="good">yes</td><td>only with a fixed seed</td><td>only with a fixed seed</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== PART 5: READING MAPS (~15 min) -->
+<section class="slide divider" data-title="Reading a 2D map correctly">
+  <p class="tagline">The most important part of today.</p>
+</section>
+
+<section class="slide">
+  <h2>Three tests where we know the truth</h2>
+  <div class="content">
+    <figure class="fig"><img src="assets/fig/w10/tsne-traps.svg" alt="Three t-SNE results: two groups of very different spread drawn the same size; three groups at unequal distances drawn at similar distances; random noise drawn as small clumps"></figure>
+    <ol class="clean small mt">
+      <li class="fragment"><b>Size</b>: group A is 10× tighter than B in the data. On the map they look the same size.</li>
+      <li class="fragment"><b>Distance between groups</b>: C is 6× farther from A than B is. On the map it is not.</li>
+      <li class="fragment"><b>Groups in noise</b>: the data is pure random noise, with no groups. Low perplexity still draws clumps.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What you can and cannot read from a t-SNE or UMAP map</h2>
+  <div class="content">
+    <div class="cols stretch">
+      <div class="block example">
+        <div class="block-title">You can read</div>
+        <div class="block-body">
+          <div class="cline small">Which points are <b>neighbours</b></div>
+          <div class="cline small">Groups that <b>stay</b> across settings and random seeds</div>
+          <div class="cline small">Where a <b>labelled</b> point (stars, category) lands</div>
+          <div class="cline small">What is in a group, after you <b>read examples</b> from it</div>
+        </div>
+      </div>
+      <div class="block alert">
+        <div class="block-title">You cannot read</div>
+        <div class="block-body">
+          <div class="xline small">Group <b>size</b> or density</div>
+          <div class="xline small"><b>Distance</b> between groups</div>
+          <div class="xline small">The <b>axes</b>: x and y have no meaning</div>
+          <div class="xline small">Groups from <b>one run</b> at one setting</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: what can you conclude?</h2>
+  <div class="content top">
+    <figure class="fig"><img src="assets/fig/w10/digits-three-methods.svg" alt="The digits mapped with PCA, t-SNE and UMAP" style="max-height:190px"></figure>
+    <ol class="exlist mt" style="grid-template-columns:1fr 1fr;font-size:17px">
+      <li style="font-size:17px"><div>"In UMAP, 0 is far from the others, so 0 is the most different digit."<p class="answer fragment" data-step="2">✗ Distance between groups is not reliable.</p></div></li>
+      <li style="font-size:17px"><div>"In t-SNE, the 1 group looks bigger, so 1s vary the most."<p class="answer fragment" data-step="2">✗ Size is not reliable.</p></div></li>
+      <li style="font-size:17px"><div>"Most points of each digit sit with others of the same digit, in both t-SNE and UMAP."<p class="answer fragment" data-step="2">✓ Neighbours, checked with two methods.</p></div></li>
+      <li style="font-size:17px"><div>"In PCA, 1, 5, 8 and 9 overlap, so they look alike."<p class="answer fragment" data-step="2">✗ The 2D PCA shows only 21.6% of the spread.</p></div></li>
+    </ol>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="4"></span> <span class="small muted">&nbsp;In pairs: ✓ or ✗, with a reason.</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">On a t-SNE map, group A looks twice as big as group B. What can you conclude?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>A has twice as many points as B</li>
+        <li><b>B</b>The points in A are more varied than in B</li>
+        <li><b>C</b>A and B are far apart in the data</li>
+        <li class="correct fragment" data-step="1"><b>D</b>Nothing from the size alone</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: count the points instead. B: t-SNE drew a 10× tighter group the same size (Test 1). C: the size says nothing about distance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 6: REVIEWS MAP (~14 min) -->
+<section class="slide divider" data-title="Back to the shop: a map of the reviews">
+  <p class="tagline">From the Week 9 TF-IDF table to a picture of what customers say.</p>
+</section>
+
+<section class="slide">
+  <h2>All 1,276 reviews, coloured by stars</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w10/reviews-umap.svg" alt="UMAP of 1,276 reviews: the 232 reviews with 1 or 2 stars sit together in one area; 4–5 star reviews form many small groups around it"></figure>
+      <ul class="clean small">
+        <li>Colour = a column we <b>have</b>: the stars</li>
+        <li>The <b>232</b> low-star reviews sit together: the map separates <b>praise from complaints</b></li>
+        <li>The many small groups of praise come from short, repeated phrases ("ส่งไวมาก")</li>
+        <li class="fragment">Inside the complaints, the <b>topics</b> are mixed. Next: map only the complaints.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Zoom in: only the complaints</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w10/reviews-umap-complaints.svg" alt="UMAP of 238 complaint reviews: slow delivery, bad taste and packaging complaints sit in different areas, with some mixing"></figure>
+      <div>
+        <ul class="clean small">
+          <li><b>238</b> complaints × 55 words → 2D</li>
+          <li>Slow delivery, bad taste and packaging fall in different areas, with some mixing</li>
+        </ul>
+        <div class="block alert mt">
+          <div class="block-title">Be honest about the colours</div>
+          <div class="block-body small">The colours are the topics we <b>planted</b> in the synthetic data. With real data you have no such column: read 10 reviews from each area, then name it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 5: from reviews to a map</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 4 MIN</div>
+        <p style="font-size:22px">Notebook <code>w10-demo</code>, part 5</p>
+        <ul class="clean small">
+          <li>Reuse <code>tokenize()</code> from Week 9</li>
+          <li><code>metric="cosine"</code>: compares which words appear, not review length</li>
+          <li>Click a group: print 10 reviews from it</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:15px"><span class="k">import</span> umap
+X = <span class="f">TfidfVectorizer</span>(analyzer=tokenize,
+                    min_df=<span class="n">2</span>).<span class="f">fit_transform</span>(texts)
+
+U = umap.<span class="f">UMAP</span>(n_neighbors=<span class="n">50</span>, min_dist=<span class="n">0.5</span>,
+              metric=<span class="s">"cosine"</span>, random_state=<span class="n">0</span>
+             ).<span class="f">fit_transform</span>(X.<span class="f">toarray</span>())
+
+<span class="f">plot_map</span>(U, labels=reviews.rating &lt;= <span class="n">2</span>)
+reviews[U[:, <span class="n">0</span>] &gt; <span class="n">8</span>].review_text.<span class="f">sample</span>(<span class="n">10</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Common mistakes</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Mistake</th><th>Do this instead</th></tr>
+      <tr><td>PCA on raw columns with different units</td><td>Scale first (StandardScaler)</td></tr>
+      <tr><td>PCA on province codes 1–12</td><td>One-hot encode, or leave categories out</td></tr>
+      <tr><td>A PCA plot without the % of variance</td><td>Label axes "PC1 (41%)"</td></tr>
+      <tr><td>Reading t-SNE/UMAP axes, sizes or gaps</td><td>Read neighbours only; count and read examples</td></tr>
+      <tr><td>One run at one setting</td><td>Try 2–3 settings and 2 seeds; report what stays</td></tr>
+      <tr><td>Colouring by labels the user will not have</td><td>Colour by real columns (stars, channel, month)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Exit ticket</h2>
+  <div class="content top">
+    <div class="poll">
+      <div class="question" style="font-size:22px">1. What must you do before PCA on columns in baht, days and counts?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>sort them</li><li class="correct fragment" data-step="1"><b>B</b>scale them</li><li><b>C</b>t-SNE first</li><li><b>D</b>nothing</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">2. A 2D PCA plot of the digits shows how much of the spread?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>100%</li><li><b>B</b>90%</li><li class="correct fragment" data-step="1"><b>C</b>21.6%</li><li><b>D</b>2 / 64</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">3. Which can you read from a UMAP map?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>group sizes</li><li><b>B</b>the x-axis</li><li class="correct fragment" data-step="1"><b>C</b>who is near whom</li><li><b>D</b>gaps between groups</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Today in one slide</h2>
+  <div class="content">
+    <div class="cols">
+      <ol class="steps done">
+        <li><span>PCA: new axes along the largest spread; report the %</span></li>
+        <li><span>Scale before PCA; name each PC from its loadings</span></li>
+        <li><span>t-SNE and UMAP keep neighbours, not sizes or distances</span></li>
+        <li><span>Trust only groups that stay across settings and seeds</span></li>
+        <li><span>Name a group by reading examples from it</span></li>
+      </ol>
+      <div>
+        <div class="block info">
+          <div class="block-title">Project 2 (due this week)</div>
+          <div class="block-body small">Clean dataset (numbers and text), notebook, and preprocessing log. A 2D map is optional; if you use one, read it with today's rules.</div>
+        </div>
+        <div class="block example mt">
+          <div class="block-title">Next week</div>
+          <div class="block-body small">Dashboard design: choose KPIs for the owner's decision, and wireframe the Project 2 dashboard.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/math.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

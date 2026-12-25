@@ -143,6 +143,9 @@ tue: 2 Mar
 fri: 5 Mar
 lesson: Data Analytics II: Preprocessing Structured Data
 note: Preprocessing pipeline; cleaning (missing values, duplicates, formats, types, dates); outliers; integration: merge/join (pandas merge, SQL JOIN, GROUP BY); transformation (normalization, standardization, log, binning, encoding); feature selection vs. feature extraction; tidy data; preprocessing log
+materials:
+- [Slides](w08-preprocessing.html) · [PDF](pdf/w08-preprocessing.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w08-demo.ipynb)
 activities:
 - Preprocess a messy, larger dataset in pandas + SQLite
 due: P2 kickoff: groups, expanded P1 dataset, data plan
@@ -154,6 +157,9 @@ tue: 9 Mar
 fri: 12 Mar
 lesson: Data Analytics III: Text Data Preprocessing
 note: String operations, regex; cleaning social media text (URLs, mentions, hashtags, emojis, "555", slang); case folding; tokenization incl. Thai word segmentation (PyThaiNLP); stopwords; stemming/lemmatization; bag-of-words, TF-IDF; word frequency, n-grams, word clouds
+materials:
+- [Slides](w09-text-preprocessing.html) · [PDF](pdf/w09-text-preprocessing.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w09-demo.ipynb)
 activities:
 - Clean and tokenize Thai/English comments; build TF-IDF
 clo: 2, 4
@@ -165,6 +171,8 @@ fri: 19 Mar
 lesson: Data Analytics IV: Dimensionality Reduction & 2D Visualization
 note: PCA (scaling, curse of dimensionality, explained variance, scree plot); t-SNE & UMAP (perplexity, n_neighbors, min_dist; PCA → 50 dims → t-SNE/UMAP); reading 2D embeddings correctly
 materials:
+- [Slides](w10-dim-reduction.html) · [PDF](pdf/w10-dim-reduction.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w10-demo.ipynb)
 - [How to Use t-SNE Effectively (Distill, 2016)](https://distill.pub/2016/misread-tsne/)
 activities:
 - Compare PCA, t-SNE and UMAP on the digits dataset and on the Week 9 TF-IDF matrix

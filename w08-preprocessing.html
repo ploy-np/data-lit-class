@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8 · Preprocessing Structured Data · 2301266 Elementary Data Literacy</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2301266 · Data Literacy · Week 8"
+      data-pdf="pdf/w08-preprocessing.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ===================================================== TITLE -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2301266 Elementary Data Literacy · Week 8</div>
+    <h1>Data Analytics II:<br>Preprocessing Structured Data</h1>
+    <div class="subtitle">Profile → clean → integrate → transform → log</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ===================================================== HOOK (~8 min) -->
+<section class="slide">
+  <h2>"Bangkok sales fell by half last month"</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w08/hook-naive.svg" alt="Line chart of Bangkok sales by month from raw data, falling 50% from January to February"></figure>
+      <div>
+        <p class="small muted">An intern made this chart from the shop's two sales exports. The owner now wants to <b>stop advertising in Bangkok</b>.</p>
+        <div class="think fragment">
+          <div class="label"><i data-icon="chat"></i> THINK · 2 MIN</div>
+          <p>Would you sign off on this decision?</p>
+          <div class="hint">What could make a chart like this wrong without any error message?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Our data for weeks 8–10: Baan Khanom (บ้านขนม)</h2>
+  <div class="content">
+    <p class="small muted mb">A small online shop that sells Thai desserts, dried fruit, tea and gift boxes. The data is synthetic but built from real problems.</p>
+    <table class="dt full">
+      <tr><th>File</th><th>Rows</th><th>What is in it</th></tr>
+      <tr><td><code>orders_shopee.csv</code></td><td>2,501</td><td>Marketplace export: English headers, dates as DD/MM/YYYY</td></tr>
+      <tr><td><code>orders_line.csv</code></td><td>1,003</td><td>LINE shop export: <span class="nomath">Thai headers, Thai province names, product names</span></td></tr>
+      <tr><td><code>customers.csv</code></td><td>940</td><td>Customer register: province, age group, sign-up date</td></tr>
+      <tr><td><code>products.csv</code></td><td>20</td><td>Product list: id, Thai and English name, category, price</td></tr>
+      <tr><td><code>reviews.csv</code></td><td>1,276</td><td>Reviews in Thai and English (Week 9)</td></tr>
+    </table>
+    <div class="block info mt fragment">
+      <div class="block-title">The owner's question for the next three weeks</div>
+      <div class="block-body">Who are our customers, and what are they unhappy about?</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>profile a table and list its problems before you change anything</span></li>
+      <li><span>write one cleaning rule per problem: missing values, text, booleans, dates, numbers, duplicates</span></li>
+      <li><span>decide what to do with missing values and outliers, and say why</span></li>
+      <li><span>join tables and check the row count after every join</span></li>
+      <li><span>scale, log-transform and encode columns, and keep a preprocessing log</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The preprocessing pipeline</h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node blue fragment" data-step="1">Profile<small>look first</small></div>
+      <div class="arrow fragment" data-step="2"></div>
+      <div class="node green fragment" data-step="2">Clean<small>one rule per problem</small></div>
+      <div class="arrow fragment" data-step="3"></div>
+      <div class="node yellow fragment" data-step="3">Integrate<small>stack and join tables</small></div>
+      <div class="arrow fragment" data-step="4"></div>
+      <div class="node fragment" data-step="4">Transform<small>scale, encode</small></div>
+      <div class="arrow fragment" data-step="5"></div>
+      <div class="node white fragment" data-step="5">Log<small>write down every step</small></div>
+    </div>
+    <ul class="clean small mt-lg fragment" data-step="6">
+      <li>In each step: <b>find the problem → write a rule → fix → check the numbers again</b>.</li>
+      <li>The <b>log</b> is part of Project 2 (week 10 milestone). Start it today.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== PART 1: PROFILE (~12 min) -->
+<section class="slide divider" data-title="Profile: look before you change anything">
+  <p class="tagline">Five questions to ask every table.</p>
+</section>
+
+<section class="slide">
+  <h2>Five questions to ask every table</h2>
+  <div class="content">
+    <div class="cols c3 stretch" style="grid-template-columns:repeat(5,1fr);gap:16px">
+      <div class="card blue fragment"><h3>1. Types</h3><p>Is each column the type it should be? Number, date, true/false, text?</p></div>
+      <div class="card blue fragment"><h3>2. Missing</h3><p>Which values are missing? What does "missing" look like here?</p></div>
+      <div class="card blue fragment"><h3>3. Uniques</h3><p>How many different values? Too many for a category?</p></div>
+      <div class="card blue fragment"><h3>4. Key</h3><p>Which column identifies one row? Is it unique and never empty?</p></div>
+      <div class="card blue fragment"><h3>5. Ranges</h3><p>Are min and max possible? Dates in the right years?</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>First look at <code>orders_shopee.csv</code></h2>
+  <div class="content">
+    <table class="dt full" style="font-size:16px">
+      <tr><th>order_id</th><th>order_date</th><th>customer_id</th><th>product_id</th><th>qty</th><th>total_price</th><th>status</th><th>ship_province</th><th>is_gift</th></tr>
+      <tr><td>SP-00001</td><td>01/09/2026 08:41</td><td>C0678</td><td>P08</td><td>3</td><td>747.00</td><td class="hl fragment" data-step="2">Returned</td><td class="hl fragment" data-step="3">Bangkok␣</td><td>N</td></tr>
+      <tr><td>SP-00002</td><td>01/09/2026 08:46</td><td>C0433</td><td>P14</td><td>3</td><td>867.00</td><td class="hl fragment" data-step="2">completed</td><td>Bangkok</td><td>N</td></tr>
+      <tr><td>SP-00010</td><td>01/09/2026 18:24</td><td>C0673</td><td>P09</td><td class="hl fragment" data-step="4">200</td><td class="hl fragment" data-step="4">118.00</td><td>cancelled</td><td>Bangkok</td><td class="hl fragment" data-step="5">no</td></tr>
+      <tr><td>SP-00442</td><td>29/09/2026 20:46</td><td>C0237</td><td>P02</td><td>3</td><td>297.00</td><td class="hl fragment" data-step="2"><i class="muted">(empty)</i></td><td>Bangkok</td><td class="hl fragment" data-step="5">no</td></tr>
+      <tr><td>SP-03202</td><td>22/02/2027 08:55</td><td>C0762</td><td>P12</td><td>2</td><td class="hl fragment" data-step="1">฿298</td><td>completed</td><td>Chon Buri</td><td>no</td></tr>
+      <tr><td>SP-03204</td><td>22/02/2027 08:57</td><td>C0706</td><td>P17</td><td>5</td><td class="hl fragment" data-step="1">฿2,950</td><td>returned</td><td>Samut Prakan</td><td>yes</td></tr>
+    </table>
+    <div class="think mt">
+      <div class="label"><i data-icon="search"></i> SPOT IT · 2 MIN</div>
+      <p style="font-size:24px">Find at least four problems in these six rows.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 1: profile in four lines</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 5 MIN</div>
+        <p style="font-size:22px">Notebook <code>w08-demo</code>, part 1</p>
+        <ul class="clean small">
+          <li><code>qty</code> and <code>total_price</code> are <b>text</b>, not numbers</li>
+          <li>pandas finds 11 missing <code>qty</code>, but 14 are really missing</li>
+          <li>2,501 rows, but only 2,326 unique <code>order_id</code></li>
+        </ul>
+      </div>
+<pre class="code">df = pd.<span class="f">read_csv</span>(<span class="s">"orders_shopee.csv"</span>)
+df.<span class="f">info</span>()                  <span class="c"># types + non-null counts</span>
+df.<span class="f">isna</span>().<span class="f">sum</span>()            <span class="c"># missing per column</span>
+df.<span class="f">nunique</span>()               <span class="c"># unique values per column</span>
+df[<span class="s">"order_id"</span>].is_unique    <span class="c"># False!</span>
+
+df[<span class="s">"qty"</span>].<span class="f">value_counts</span>()     <span class="c"># shows "-" and "—"</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Which column identifies one row?</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="block">
+        <div class="block-title">Our shop</div>
+        <div class="block-body">
+          <ul class="clean small">
+            <li><code>order_id</code> should be the <b>primary key</b>: unique and never empty</li>
+            <li>2,501 rows but 2,326 unique ids: <b>175 rows appear twice</b></li>
+            <li>Before deleting them, find out <b>why</b> (we do this in Part 2)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="block example fragment">
+        <div class="block-title">Side case: tax records 2022–2024</div>
+        <div class="block-body">
+          <ul class="clean small">
+            <li><code>taxpayer_id</code> is not unique: the same person files every year</li>
+            <li>The key is the <b>pair</b> (<code>taxpayer_id</code>, <code>year</code>)</li>
+            <li>A key that is not unique may be the <b>wrong key</b>, not dirty data</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question"><code>df.info()</code> says <code>total_price</code> has type <code>object</code> (text). What does this tell you?</div>
+      <ol class="options" style="max-width:980px">
+        <li><b>A</b>The column is empty</li>
+        <li class="correct fragment" data-step="1"><b>B</b>At least one value is not a plain number, e.g. "฿1,290"</li>
+        <li><b>C</b>The prices are in another currency</li>
+        <li><b>D</b>pandas could not read the file correctly</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: an empty column has 0 non-null values. C: the type says nothing about currency. D: the file was read; one bad value makes the whole column text.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 2: CLEAN (~27 min) -->
+<section class="slide divider" data-title="Clean: one rule per problem">
+  <p class="tagline">Write the rule down, apply it to the whole column, count what changed.</p>
+</section>
+
+<section class="slide">
+  <h2>What we found, and the rule for each</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Problem</th><th>Example</th><th>Rule</th></tr>
+      <tr><td>Missing in disguise</td><td><code>"-"</code>, <code>"—"</code>, <code>"N/A"</code>, <code>""</code></td><td>Turn every one into a real missing value (NaN)</td></tr>
+      <tr><td>Messy text</td><td><code>"Bangkok␣"</code>, <code>"BKK"</code>, <code>"กทม."</code></td><td>Trim, then map spellings to one name</td></tr>
+      <tr><td>True/false in many words</td><td><code>Y</code>, <code>yes</code>, <code>TRUE</code>, <code>ใช่</code></td><td>Map an explicit list to True/False</td></tr>
+      <tr><td>Mixed date formats</td><td><code>01/09/2026</code>, <code>2026-09-02</code>, <code>02/09/2569</code></td><td>Parse each format; convert Buddhist Era</td></tr>
+      <tr><td>Numbers stored as text</td><td><code>"฿2,950"</code>, <code>"237 บาท"</code></td><td>Remove symbols, then convert to number</td></tr>
+      <tr><td>Duplicate rows</td><td>175 repeated orders</td><td>Find the cause, then drop by key</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>1 · Missing values in disguise</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="small muted">Values of <code>qty</code> that are not numbers:</p>
+        <div class="tokens"><span class="tok">null ×5</span><span class="tok">"" ×3</span><span class="tok">N/A ×3</span><span class="tok">- ×2</span><span class="tok">— ×1</span></div>
+        <ul class="clean small mt">
+          <li>pandas catches <code>""</code>, <code>null</code>, <code>N/A</code> on its own</li>
+          <li><b><code>-</code> and <code>—</code> stay as text</b>, so the column stays text</li>
+        </ul>
+      </div>
+<pre class="code fragment">NULLS = [<span class="s">""</span>, <span class="s">"-"</span>, <span class="s">"—"</span>, <span class="s">"N/A"</span>, <span class="s">"null"</span>]
+df = pd.<span class="f">read_csv</span>(<span class="s">"orders_shopee.csv"</span>,
+                 na_values=NULLS)
+
+df[<span class="s">"qty"</span>].<span class="f">isna</span>().<span class="f">sum</span>()   <span class="c"># 14, not 11</span></pre>
+    </div>
+    <div class="block alert mt fragment">
+      <div class="block-title">Check</div>
+      <div class="block-body small">Never replace a missing value with <code>0</code> at this step. <b>0 boxes</b> and <b>"we don't know"</b> are different facts.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>2 · Messy text: seven ways to write Bangkok</h2>
+  <div class="content">
+    <div class="tokens" style="font-size:26px">
+      <span class="tok">Bangkok</span><span class="tok">Bangkok␣</span><span class="tok">bangkok</span><span class="tok">BKK</span><span class="tok">กรุงเทพมหานคร</span><span class="tok">กรุงเทพฯ</span><span class="tok">กทม.</span>
+    </div>
+    <div class="flow mt-lg" style="justify-content:flex-start">
+      <div class="node green fragment" data-step="1">1. Exact<small>trim + lower case</small></div>
+      <div class="arrow fragment" data-step="2"></div>
+      <div class="node green fragment" data-step="2">2. Alias list<small>"กทม." → Bangkok</small></div>
+      <div class="arrow fragment" data-step="3"></div>
+      <div class="node green fragment" data-step="3">3. Fuzzy match<small>only for what is left, and check by eye</small></div>
+    </div>
+<pre class="code mt fragment" data-step="4">ALIAS = {<span class="s">"bangkok"</span>: <span class="s">"Bangkok"</span>, <span class="s">"bkk"</span>: <span class="s">"Bangkok"</span>, <span class="s">"กทม."</span>: <span class="s">"Bangkok"</span>,
+         <span class="s">"กรุงเทพฯ"</span>: <span class="s">"Bangkok"</span>, <span class="s">"กรุงเทพมหานคร"</span>: <span class="s">"Bangkok"</span>, <span class="s">"โคราช"</span>: <span class="s">"Nakhon Ratchasima"</span>, ...}
+df[<span class="s">"province"</span>] = df[<span class="s">"province"</span>].str.<span class="f">strip</span>().str.<span class="f">lower</span>().<span class="f">map</span>(ALIAS)</pre>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Side case: fuzzy matching can join the wrong places</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div>
+        <p class="small muted">Tax records: the address column has thousands of spellings for 77 provinces. A fuzzy matcher (here Python's <code>difflib</code>) scores how similar two strings are, from 0 to 1.</p>
+        <table class="dt full mt" style="font-size:17px">
+          <tr><th>Typed</th><th>Best match (score)</th><th>Correct?</th></tr>
+          <tr><td>เชียงใหม</td><td>เชียงใหม่ (0.94)</td><td class="good">yes</td></tr>
+          <tr class="fragment"><td>อยุธยา</td><td>อุดรธานี (0.57)</td><td class="bad">no: a tie with พระนครศรีอยุธยา</td></tr>
+          <tr class="fragment"><td>สมุทร</td><td>สมุทรสาคร (0.71)</td><td class="bad">no: three provinces start with สมุทร</td></tr>
+          <tr class="fragment"><td>หาดใหญ่</td><td>เชียงใหม่ (0.38)</td><td class="bad">no: a district, not a province</td></tr>
+          <tr class="fragment"><td>กทม.</td><td>กรุงเทพมหานคร (0.35)</td><td class="bad">too low to accept</td></tr>
+        </table>
+      </div>
+      <div class="block alert">
+        <div class="block-title">Rule</div>
+        <div class="block-body">
+          <ul class="clean small">
+            <li>Use fuzzy matching <b>last</b></li>
+            <li>Set a <b>score threshold</b> and look at every match below it</li>
+            <li>Write the final mapping into the log</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>3 · True/false written eight ways</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="small muted"><code>is_gift</code> across the two exports:</p>
+        <div class="tokens"><span class="tok">Y</span><span class="tok">yes</span><span class="tok">TRUE</span><span class="tok">ใช่</span><span class="tok">N</span><span class="tok">no</span><span class="tok">FALSE</span><span class="tok">ไม่ใช่</span></div>
+        <ul class="clean small mt">
+          <li>Map an <b>explicit list</b>; do not guess</li>
+          <li>Anything not on the list becomes <b>missing</b>, not False</li>
+        </ul>
+      </div>
+<pre class="code fragment">YES = {<span class="s">"y"</span>, <span class="s">"yes"</span>, <span class="s">"true"</span>, <span class="s">"1"</span>, <span class="s">"ใช่"</span>}
+NO  = {<span class="s">"n"</span>, <span class="s">"no"</span>, <span class="s">"false"</span>, <span class="s">"0"</span>, <span class="s">"ไม่ใช่"</span>}
+
+<span class="k">def</span> <span class="f">to_bool</span>(x):
+    x = <span class="f">str</span>(x).<span class="f">strip</span>().<span class="f">lower</span>()
+    <span class="k">if</span> x <span class="k">in</span> YES: <span class="k">return</span> <span class="k">True</span>
+    <span class="k">if</span> x <span class="k">in</span> NO:  <span class="k">return</span> <span class="k">False</span>
+    <span class="k">return</span> pd.NA        <span class="c"># unknown stays unknown</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>4 · Dates: three formats and two calendars</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Source</th><th>Value</th><th>Meaning</th></tr>
+      <tr><td>Shopee</td><td><code>01/09/2026 08:41</code></td><td>1 September 2026 (day first)</td></tr>
+      <tr><td>LINE</td><td><code>2026-09-02</code></td><td>2 September 2026 (ISO, year first)</td></tr>
+      <tr class="hit"><td>LINE (typed by the admin)</td><td><code>02/09/2569</code></td><td>2 September <b>2026</b>: year in Buddhist Era (BE − 543)</td></tr>
+    </table>
+    <div class="cols wide-right mt">
+      <div class="block alert fragment">
+        <div class="block-title">Day first or month first?</div>
+        <div class="block-body small"><code>03/04/2026</code> is 3 April in Thailand, 4 March in the US. Give pandas <b>each format</b>. <code>format="mixed", dayfirst=True</code> also turns <code>2026-09-02</code> into <b>9 Feb</b>.</div>
+      </div>
+<pre class="code fragment" style="font-size:12.5px"><span class="k">def</span> <span class="f">fix_be</span>(x):      <span class="c"># "02/09/2569" → "02/09/2026", still text</span>
+    m = re.<span class="f">match</span>(<span class="s">r"(\d+)/(\d+)/(\d{4})"</span>, x)
+    <span class="k">if</span> m <span class="k">and</span> <span class="f">int</span>(m[<span class="n">3</span>]) &gt; <span class="n">2400</span>:
+        <span class="k">return</span> <span class="s">f"{m[1]}/{m[2]}/{int(m[3]) - 543}"</span> + x[m.<span class="f">end</span>():]
+    <span class="k">return</span> x
+
+FORMATS = [<span class="s">"%Y-%m-%d"</span>, <span class="s">"%d/%m/%Y %H:%M"</span>, <span class="s">"%d/%m/%Y"</span>]
+<span class="k">def</span> <span class="f">to_date</span>(s):
+    s = s.<span class="f">map</span>(fix_be)
+    d = pd.<span class="f">to_datetime</span>(s, format=FORMATS[<span class="n">0</span>], errors=<span class="s">"coerce"</span>)
+    <span class="k">for</span> f <span class="k">in</span> FORMATS[<span class="n">1</span>:]:   <span class="c"># fill the gaps, format by format</span>
+        d = d.<span class="f">fillna</span>(pd.<span class="f">to_datetime</span>(s, format=f,
+                                    errors=<span class="s">"coerce"</span>))
+    <span class="k">return</span> d</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>5 · Numbers stored as text</h2>
+  <div class="content">
+    <div class="tokens"><span class="tok">747.00</span><span class="tok">1,180</span><span class="tok">฿2,950</span><span class="tok">237 บาท</span></div>
+<pre class="code mt">clean = s.<span class="f">astype</span>(<span class="f">str</span>).str.<span class="f">replace</span>(<span class="s">r"[^0-9.\-]"</span>, <span class="s">""</span>, regex=<span class="k">True</span>)   <span class="c"># keep digits . -</span>
+df[<span class="s">"total"</span>] = pd.<span class="f">to_numeric</span>(clean)</pre>
+    <div class="block alert mt fragment">
+      <div class="block-title">The trap behind our chart</div>
+      <div class="block-body">
+        <ul class="clean small">
+          <li><code>pd.to_numeric(s, errors="coerce")</code> turns <b>"฿2,950" and "1,290" into NaN</b> without any warning: 73 prices are lost</li>
+          <li><code>.sum()</code> then <b>skips</b> the NaN values, so the total looks smaller</li>
+          <li>From 22 Feb the marketplace changed its export format to "฿…": those sales disappeared</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>6 · Duplicates: find the cause first</h2>
+  <div class="content">
+    <div class="cols">
+      <table class="dt full" style="font-size:16px">
+        <tr><th class="pk">order_id</th><th>order_date</th><th>customer_id</th><th>province</th></tr>
+        <tr class="hit"><td class="pk">SP-02486</td><td>15/01/2027 09:37</td><td>C0137</td><td>Samut Prakan</td></tr>
+        <tr class="hit"><td class="pk">SP-02486</td><td>15/01/2027 09:37</td><td>C0137</td><td>Samut Prakan</td></tr>
+        <tr><td class="pk">SP-02487</td><td>15/01/2027 09:57</td><td>C0509</td><td>Chon Buri</td></tr>
+        <tr><td class="pk">SP-02487</td><td>15/01/2027 09:57</td><td>C0509</td><td>Chon Buri</td></tr>
+      </table>
+      <ul class="clean small">
+        <li class="fragment">All 175 repeats are orders from <b>15–31 January</b></li>
+        <li class="fragment">Cause: January was <b>exported twice</b> and the two files overlap</li>
+        <li class="fragment">Rule: <code>drop_duplicates(subset="order_id")</code></li>
+        <li class="fragment">Not a duplicate: the same customer buying the same snack twice on one day with <b>two different order ids</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: spot the trap in the LINE export</h2>
+  <div class="content">
+    <table class="dt full" style="font-size:17px">
+      <tr><th>เลขที่ออเดอร์</th><th>วันที่</th><th>รหัสลูกค้า</th><th>สินค้า</th><th>จำนวน</th><th>ยอดเงิน</th><th>สถานะ</th><th>จังหวัด</th></tr>
+      <tr><td>LN-00018</td><td>2026-09-02</td><td class="hl fragment" data-step="2">c0644</td><td>ขนมชั้น</td><td>3</td><td class="hl fragment" data-step="2">237 บาท</td><td>สำเร็จ</td><td>เชียงใหม่</td></tr>
+      <tr><td>LN-00029</td><td class="hl fragment" data-step="2">02/09/2569</td><td>C0410</td><td>กล่องของขวัญ S</td><td>2</td><td>1,180</td><td>สำเร็จ</td><td class="hl fragment" data-step="2">กรุงเทพฯ</td></tr>
+      <tr><td>LN-00118</td><td>2026-09-09</td><td>c0644</td><td>ชาอัญชัน</td><td>2</td><td>198</td><td>สำเร็จ</td><td class="hl fragment" data-step="2">ชม.</td></tr>
+      <tr><td>LN-00700</td><td>2026-10-16</td><td>C0199</td><td>ชาไทย</td><td>2</td><td>298 บาท</td><td>สำเร็จ</td><td class="hl fragment" data-step="2">—</td></tr>
+      <tr><td>LN-01550</td><td>2026-12-02</td><td>C0227</td><td>มะขามคลุก</td><td>1</td><td>69</td><td class="hl fragment" data-step="2">คืนสินค้า</td><td>—</td></tr>
+      <tr><td>LN-02931</td><td>08/02/2570</td><td>C0476</td><td class="hl fragment" data-step="2">ชาเขียวมะลิ␣</td><td>1</td><td>129 บาท</td><td>สำเร็จ</td><td>ชลบุรี</td></tr>
+    </table>
+    <div class="flow mt" style="justify-content:flex-start;gap:20px">
+      <span class="timer" data-minutes="5"></span>
+      <span class="small muted">In pairs: list every problem and the rule from the last slides that fixes it.</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 2: clean both exports</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 8 MIN</div>
+        <p style="font-size:22px">Notebook <code>w08-demo</code>, part 2</p>
+        <ul class="clean small">
+          <li>One function per rule</li>
+          <li>Print a <b>before / after count</b> for each rule</li>
+          <li>Check: every date between Sep 2026 and Feb 2027</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:15.5px">sp = <span class="f">read</span>(<span class="s">"orders_shopee.csv"</span>)            <span class="c"># na_values=NULLS</span>
+sp = sp.<span class="f">drop_duplicates</span>(subset=<span class="s">"order_id"</span>)    <span class="c"># 2,501 → 2,326</span>
+sp[<span class="s">"total"</span>]   = <span class="f">to_number</span>(sp[<span class="s">"total_price"</span>])
+sp[<span class="s">"date"</span>]    = <span class="f">to_date</span>(sp[<span class="s">"order_date"</span>])
+sp[<span class="s">"status"</span>]  = sp[<span class="s">"status"</span>].str.<span class="f">lower</span>()
+sp[<span class="s">"province"</span>] = <span class="f">to_province</span>(sp[<span class="s">"ship_province"</span>])
+sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<span class="f">map</span>(to_bool)
+
+<span class="f">report</span>(sp)    <span class="c"># NaN counts and min/max per column</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">After <code>pd.to_numeric(df.total_price, errors="coerce")</code>, February's total is half of January's. What is the most likely reason?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>February sales really fell</li>
+        <li class="correct fragment" data-step="1"><b>B</b>Values like "฿2,950" became NaN, and <code>sum()</code> skipped them</li>
+        <li><b>C</b><code>errors="coerce"</code> rounds the numbers down</li>
+        <li><b>D</b>February has fewer days than January</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: possible, but check the data before the business. C: coerce never rounds; it replaces what it cannot read with NaN. D: 28 vs 31 days explains about 10%, not 50%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 3: MISSING + OUTLIERS (~12 min) -->
+<section class="slide divider" data-title="Missing values and outliers">
+  <p class="tagline">Drop, fill or flag: decide from why the value is missing or extreme.</p>
+</section>
+
+<section class="slide">
+  <h2>Why is the value missing?</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card fragment">
+        <h3>By chance</h3>
+        <p>A server error lost some values. Missing rows look like the others.</p>
+        <p class="mt"><span class="pill green">usually safe to drop or fill</span></p>
+      </div>
+      <div class="card fragment">
+        <h3>Because of another column</h3>
+        <p>Example: the province is empty for orders picked up at the shop.</p>
+        <p class="mt"><span class="pill yellow">fill using that column</span></p>
+      </div>
+      <div class="card fragment">
+        <h3>Because of the value itself</h3>
+        <p>Customers with a bad experience skip the review. People with high income skip the income question.</p>
+        <p class="mt"><span class="pill red">dropping them biases the result</span></p>
+      </div>
+    </div>
+    <p class="small muted mt fragment">Statistics books call these MCAR, MAR and MNAR. The names matter less than the question: <b>is the missing group different?</b></p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Drop, fill or flag: our three cases</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Column</th><th>Missing</th><th>Decision</th><th>Why</th></tr>
+      <tr class="fragment"><td><code>qty</code></td><td>14 rows</td><td><b>Fill</b> from total ÷ price</td><td>We can compute it exactly from other columns</td></tr>
+      <tr class="fragment"><td><code>status</code></td><td>9 rows</td><td><b>Flag</b> as "unknown"</td><td>We cannot know; keep the row for counts</td></tr>
+      <tr class="fragment"><td><code>จังหวัด</code> (LINE)</td><td>8 rows</td><td><b>Fill</b> from the customer register</td><td>Same customer, other table (after the join)</td></tr>
+    </table>
+    <div class="block alert mt fragment">
+      <div class="block-title">Avoid</div>
+      <div class="block-body small">Filling with the column mean "because the notebook said so". A mean qty of 2.3 boxes is not an order anyone placed.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Outliers: an error or a real extreme?</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <div class="eq">
+          <div class="eq-label">IQR rule</div>
+          \[ \text{outlier if } x > Q_3 + 1.5\,\text{IQR} \quad\text{or}\quad x < Q_1 - 1.5\,\text{IQR} \]
+        </div>
+        <p class="small muted mt">For <code>qty</code>: \(Q_1 = 1,\ Q_3 = 3\), so anything above <b>6</b> is flagged. Two rows are flagged:</p>
+      </div>
+      <table class="dt full" style="font-size:17px">
+        <tr><th>order</th><th>product</th><th>qty</th><th>total</th><th>verdict</th></tr>
+        <tr class="fragment"><td>SP-00010</td><td>Sun-dried banana ฿59</td><td>200</td><td>118</td><td class="bad">error: 2 × 59 = 118</td></tr>
+        <tr class="fragment"><td>SP-01578</td><td>Gift Box M ฿890</td><td>120</td><td>106,800</td><td class="good">real: a company's New Year gifts</td></tr>
+      </table>
+    </div>
+    <div class="block info mt fragment">
+      <div class="block-title">The rule finds candidates; context decides</div>
+      <div class="block-body small">Fix the error (qty = 2). <b>Keep</b> the real order but flag it, and report results with and without it.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Side case: PM2.5 station readings</h2>
+  <div class="content">
+    <div class="cols">
+      <div><p class="tiny muted" style="margin:0 0 4px">Illustrative values</p><table class="dt full" style="font-size:17px">
+        <tr><th>station</th><th>time</th><th>value</th><th>unit</th></tr>
+        <tr><td>Chiang Mai 1</td><td>08:00</td><td>182</td><td>µg/m³</td></tr>
+        <tr class="hit"><td>Chiang Mai 1</td><td>09:00</td><td>999</td><td>µg/m³</td></tr>
+        <tr><td>Chiang Mai 1</td><td>10:00</td><td><i class="muted">(missing)</i></td><td>µg/m³</td></tr>
+        <tr class="hit"><td>Chiang Mai 2</td><td>08:00</td><td>235</td><td>AQI</td></tr>
+      </table></div>
+      <ul class="clean small">
+        <li class="fragment"><b>182 µg/m³</b> in March in Chiang Mai: real haze. Keep it.</li>
+        <li class="fragment"><b>999</b>: the sensor's error code. Treat it as missing.</li>
+        <li class="fragment"><b>235 AQI</b> is a different unit. Convert before you compare.</li>
+        <li class="fragment">Missing hours: fill short gaps from neighbours in time; do not fill a whole day.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">The IQR rule flags an order of <b>120 gift boxes</b>. What should you do first?</div>
+        <ol class="options">
+          <li><b>A</b>Delete it: it is an outlier</li>
+          <li><b>B</b>Replace it with the median, 2</li>
+          <li class="correct fragment" data-step="1"><b>C</b>Check the source; if it is real, keep it and flag it</li>
+          <li><b>D</b>Log-transform the column so it is no longer an outlier</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w08/check-iqr.svg" alt="All 2,487 order quantities: most are 1 to 3; the fence at 6 flags two orders, qty 120 (real) and qty 200 (an error)"></figure>
+        <p class="small mt">The fence is just Q3 + 1.5 × IQR = 6. It flags the real order and the typo in the same way: <b>the rule finds candidates, the source decides</b>.</p>
+        <p class="small muted">A and B remove ฿106,800 of real sales. D changes how it looks, not whether it is real.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BREAK -->
+<section class="slide plain" style="background:var(--surface)">
+  <div class="content" style="align-items:center;text-align:center">
+    <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
+    <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
+    <p class="lead muted">Back in 10 minutes: joining the two exports, and why Bangkok sales did not fall.</p>
+    <div class="mt"><span class="timer" data-minutes="10"></span></div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 4: INTEGRATE (~19 min) -->
+<section class="slide divider" data-title="Integrate: stack and join">
+  <p class="tagline">Check the number of rows after every step.</p>
+</section>
+
+<section class="slide">
+  <h2>Tidy data: the shape we want</h2>
+  <div class="content">
+    <div class="cols">
+      <ol class="steps">
+        <li><span>Each <b>row</b> is one observation (one order)</span></li>
+        <li><span>Each <b>column</b> is one variable (date, qty, …)</span></li>
+        <li><span>Each <b>table</b> is one kind of thing (orders, customers, products)</span></li>
+      </ol>
+      <div class="block example fragment">
+        <div class="block-title">Not tidy</div>
+        <div class="block-body">
+          <table class="dt full" style="font-size:16px">
+            <tr><th>product</th><th>Sep</th><th>Oct</th><th>Nov</th></tr>
+            <tr><td>Thong Yod</td><td>41</td><td>38</td><td>55</td></tr>
+          </table>
+          <p class="small mt">Months are values, not variables. <code>melt()</code> turns this into rows of (product, month, sales).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Stack or join?</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card yellow">
+        <h3>Stack (concat): more rows</h3>
+        <p>Same columns, more rows. Shopee orders + LINE orders → all orders.</p>
+        <p class="mt small"><b>First rename the columns to one schema:</b></p>
+        <table class="dt full mt" style="font-size:15px">
+          <tr><th>LINE</th><th>Common name</th></tr>
+          <tr><td>เลขที่ออเดอร์</td><td>order_id</td></tr>
+          <tr><td>วันที่</td><td>order_date</td></tr>
+          <tr><td>สินค้า</td><td>product name → <b>look up</b> product_id</td></tr>
+        </table>
+      </div>
+      <div class="card yellow fragment">
+        <h3>Join (merge): more columns</h3>
+        <p>Add columns from another table by a <b>key</b>. Orders + customers → each order with the customer's province.</p>
+<pre class="code mt" style="font-size:15px">orders.<span class="f">merge</span>(customers,
+             on=<span class="s">"customer_id"</span>,
+             how=<span class="s">"left"</span>,
+             validate=<span class="s">"m:1"</span>)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Four join types, one small example</h2>
+  <div class="content">
+    <div class="cols" style="grid-template-columns:1fr 1fr 1.4fr;gap:24px;align-items:start">
+      <div><p class="tiny muted" style="margin:0 0 4px;font-weight:700">orders</p><table class="dt full">
+        <tr><th>order</th><th class="fk">cust</th></tr>
+        <tr><td>1</td><td class="fk">C1</td></tr><tr><td>2</td><td class="fk">C2</td></tr><tr><td>3</td><td class="fk">C9</td></tr>
+      </table></div>
+      <div><p class="tiny muted" style="margin:0 0 4px;font-weight:700">customers</p><table class="dt full">
+        <tr><th class="pk">cust</th><th>province</th></tr>
+        <tr><td class="pk">C1</td><td>Bangkok</td></tr><tr><td class="pk">C2</td><td>Phuket</td></tr><tr><td class="pk">C5</td><td>Songkhla</td></tr>
+      </table></div>
+      <table class="dt full compare">
+        <tr><th>how=</th><th>rows</th><th>keeps</th></tr>
+        <tr class="fragment"><td><b>inner</b></td><td>2</td><td>orders 1, 2 (match in both)</td></tr>
+        <tr class="fragment"><td><b>left</b></td><td>3</td><td>all orders; order 3 gets NaN</td></tr>
+        <tr class="fragment"><td><b>right</b></td><td>3</td><td>all customers; C5 has no order</td></tr>
+        <tr class="fragment"><td><b>outer</b></td><td>4</td><td>everything from both</td></tr>
+      </table>
+    </div>
+    <p class="small muted mt fragment">For "add customer info to each order" use <b>left</b>: an order must never disappear because a customer is missing from the register.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The join trap: duplicate keys multiply rows</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div>
+        <div><p class="tiny muted" style="margin:0 0 4px;font-weight:700">customers.csv: 40 customers registered twice (11.11 sale)</p><table class="dt full" style="font-size:16px">
+          <tr><th class="pk">customer_id</th><th>province</th><th>signup_date</th></tr>
+          <tr class="hit"><td class="pk">C0003</td><td>Bangkok</td><td>28/7/2568</td></tr>
+          <tr class="hit"><td class="pk">C0003</td><td>กรุงเทพฯ</td><td>2026-11-11</td></tr>
+        </table></div>
+        <div class="flow mt" style="justify-content:flex-start">
+          <div class="node yellow">1,000 orders</div><div class="arrow"></div><div class="node yellow">left join</div><div class="arrow"></div><div class="node red">1,053 rows</div>
+        </div>
+      </div>
+      <ul class="clean small">
+        <li class="fragment">Every order of C0003 now appears <b>twice</b></li>
+        <li class="fragment">Sales by province are <b>too high</b>, and nothing warns you</li>
+        <li class="fragment">Fix: make customer_id unique first (keep the latest row)</li>
+        <li class="fragment">Guard: <code>validate="m:1"</code> raises an error if the right table has duplicate keys</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: predict the row count</h2>
+  <div class="content">
+    <div class="cols" style="grid-template-columns:1fr 1.25fr;gap:40px">
+      <div class="cols" style="gap:18px;align-items:start">
+        <div><p class="tiny muted" style="margin:0 0 4px;font-weight:700">orders (5 rows)</p><table class="dt full">
+          <tr><th>order</th><th class="fk">cust</th></tr>
+          <tr><td>1</td><td class="fk">C1</td></tr><tr><td>2</td><td class="fk">C1</td></tr><tr><td>3</td><td class="fk">C2</td></tr><tr><td>4</td><td class="fk">c3</td></tr><tr><td>5</td><td class="fk">C4</td></tr>
+        </table></div>
+        <div><p class="tiny muted" style="margin:0 0 4px;font-weight:700">customers (4 rows)</p><table class="dt full">
+          <tr><th class="pk">cust</th><th>province</th></tr>
+          <tr><td class="pk">C1</td><td>Bangkok</td></tr><tr><td class="pk">C1</td><td>กทม.</td></tr><tr><td class="pk">C2</td><td>Phuket</td></tr><tr><td class="pk">C3</td><td>Trang</td></tr>
+        </table></div>
+      </div>
+      <div>
+        <ol class="exlist">
+          <li><div>How many rows after a <b>left</b> join?<p class="answer fragment" data-step="2">7: orders 1 and 2 each match C1 twice (4 rows), order 3 → 1 row, orders 4 and 5 → 1 row each with NaN.</p></div></li>
+          <li><div>How many rows after an <b>inner</b> join?<p class="answer fragment" data-step="2">5: the 4 rows for C1 + 1 row for C2. "c3" is not "C3".</p></div></li>
+        </ol>
+        <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The same join in SQL</h2>
+  <div class="content">
+    <div class="cols">
+<pre class="code" style="font-size:16px"><span class="k">SELECT</span> c.province,
+       <span class="f">SUM</span>(o.total) <span class="k">AS</span> sales
+<span class="k">FROM</span> orders <span class="k">AS</span> o
+<span class="k">LEFT JOIN</span> customers <span class="k">AS</span> c
+       <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'completed'</span>
+<span class="k">GROUP BY</span> c.province
+<span class="k">ORDER BY</span> sales <span class="k">DESC</span>;</pre>
+<pre class="code" style="font-size:16px">(orders
+ .<span class="f">merge</span>(customers, on=<span class="s">"customer_id"</span>,
+        how=<span class="s">"left"</span>, validate=<span class="s">"m:1"</span>)
+ .<span class="f">query</span>(<span class="s">"status == 'completed'"</span>)
+ .<span class="f">groupby</span>(<span class="s">"province"</span>)[<span class="s">"total"</span>]
+ .<span class="f">sum</span>()
+ .<span class="f">sort_values</span>(ascending=<span class="k">False</span>))</pre>
+    </div>
+    <p class="small muted mt">SQLite comes with Python (<code>import sqlite3</code>), so you can run the left query on the same pandas tables in Colab.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 3: one clean orders table</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 6 MIN</div>
+        <p style="font-size:22px">Notebook <code>w08-demo</code>, part 3</p>
+        <ul class="clean small">
+          <li>Rename LINE columns, look up product ids</li>
+          <li>Stack: 2,326 + 1,003 = <b>3,329</b> orders</li>
+          <li>Join customers with <code>validate="m:1"</code>: see the error, fix it</li>
+          <li>Same result with SQLite</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:15px">line = line.<span class="f">rename</span>(columns=THAI_TO_EN)
+line[<span class="s">"product_id"</span>] = line[<span class="s">"product"</span>].str.<span class="f">strip</span>().<span class="f">map</span>(NAME_TO_ID)
+orders = pd.<span class="f">concat</span>([sp, line], ignore_index=<span class="k">True</span>)
+<span class="k">assert</span> <span class="f">len</span>(orders) == <span class="n">3329</span>
+
+cust = cust.<span class="f">sort_values</span>(<span class="s">"signup_date"</span>).<span class="f">drop_duplicates</span>(
+           <span class="s">"customer_id"</span>, keep=<span class="s">"last"</span>)
+full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id"</span>,
+                    how=<span class="s">"left"</span>, validate=<span class="s">"m:1"</span>)
+<span class="k">assert</span> <span class="f">len</span>(full) == <span class="f">len</span>(orders)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">You left-join 1,000 orders to the customer register and get <b>1,053 rows</b>. Why?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>The join added the customers who have no orders</li>
+        <li class="correct fragment" data-step="1"><b>B</b>Some <code>customer_id</code> values appear more than once in the register</li>
+        <li><b>C</b>53 orders have a missing <code>customer_id</code></li>
+        <li><b>D</b>A left join always adds a few rows</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: that is a right or outer join. C: missing keys give NaN columns, not extra rows. D: a left join keeps the row count only when the right-hand keys are unique.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Back to the question: did Bangkok sales fall?</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <figure class="fig"><img src="assets/fig/w08/hook-fixed.svg" alt="Raw data shows a 50% drop; after cleaning, Bangkok sales rise 2% from January to February"></figure>
+      <div>
+        <p class="small"><b>No.</b> After cleaning, February is <b>2% higher</b> than January. The drop came from three problems:</p>
+        <ol class="clean small">
+          <li class="fragment">January was exported twice (+175 rows)</li>
+          <li class="fragment">The LINE shop writes Bangkok in Thai (กทม., กรุงเทพฯ), and it took 53% of February's orders</li>
+          <li class="fragment">From 22 Feb prices came as "฿2,950" and became NaN</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 5: TRANSFORM (~20 min) -->
+<section class="slide divider" data-title="Transform: scale, log and encode">
+  <p class="tagline">Put columns on comparable scales, and turn categories into numbers correctly.</p>
+</section>
+
+<section class="slide">
+  <h2>Why transform? One table per customer</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th class="pk">customer_id</th><th>total_spend (THB)</th><th>n_orders</th><th>recency_days</th><th>age_group</th><th>province</th></tr>
+      <tr><td class="pk">C0274</td><td>3,267</td><td>11</td><td>20</td><td>18-24</td><td>Phuket</td></tr>
+      <tr><td class="pk">C0752</td><td>6,360</td><td>1</td><td>53</td><td>35-44</td><td>Bangkok</td></tr>
+      <tr><td class="pk">C0781</td><td>378</td><td>1</td><td>81</td><td>18-24</td><td>Phuket</td></tr>
+    </table>
+    <ul class="clean small mt">
+      <li class="fragment">Spend is in <b>thousands</b>, orders in <b>units</b>: any distance or PCA will see only spend</li>
+      <li class="fragment">Spend is <b>skewed</b>: the top customers spend more than 15× the median (฿1,208)</li>
+      <li class="fragment"><code>age_group</code> and <code>province</code> are text: most methods need numbers</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Scaling: min-max and z-score</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="eq">
+        <div class="eq-label">Min-max (to 0–1)</div>
+        \[ x' = \frac{x - \min}{\max - \min} \]
+      </div>
+      <div class="eq">
+        <div class="eq-label">z-score (standardise)</div>
+        \[ z = \frac{x - \bar{x}}{s} \]
+      </div>
+    </div>
+    <table class="dt full mt fragment">
+      <tr><th>total_spend</th><th>min-max</th><th>z-score</th></tr>
+      <tr><td>378</td><td>0.00</td><td>−0.99</td></tr>
+      <tr><td>3,267</td><td>0.48</td><td>−0.02</td></tr>
+      <tr><td>6,360</td><td>1.00</td><td>1.01</td></tr>
+    </table>
+    <p class="small muted mt fragment">z = "how many standard deviations from the mean". Use it when columns have different units. Min-max is sensitive to one extreme value.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">A customer has <b>z = +2</b> for <code>total_spend</code>. What does this mean?</div>
+        <ol class="options">
+          <li><b>A</b>They spend twice the average</li>
+          <li class="correct fragment" data-step="1"><b>B</b>They spend 2 standard deviations above the mean</li>
+          <li><b>C</b>They are in the top 2.3% of customers</li>
+          <li><b>D</b>They spend ฿2 more than the average</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w08/check-zscore.svg" alt="Histogram of total spend for 849 customers, skewed right; mean ฿2,048, z = +2 at ฿7,170; 5.4% of customers are above it"></figure>
+        <p class="small mt">z = +2 is ฿2,048 + 2 × ฿2,561 = <b>฿7,170</b>, about 3.5× the mean, not 2×.</p>
+        <p class="small muted">C holds only for bell-shaped data. Spend is skewed: <b>5.4%</b> of customers are above z = +2, not 2.3%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Log transform for skewed amounts</h2>
+  <div class="content">
+    <div class="cols">
+      <table class="dt full compare">
+        <tr><th>spend (THB)</th><th>\(\log_{10}(\text{spend})\)</th></tr>
+        <tr><td>100</td><td>2</td></tr>
+        <tr><td>1,000</td><td>3</td></tr>
+        <tr><td>10,000</td><td>4</td></tr>
+        <tr><td>106,800</td><td>5.03</td></tr>
+      </table>
+      <ul class="clean small">
+        <li>Equal <b>ratios</b> become equal <b>steps</b></li>
+        <li>One very large order no longer squeezes everyone else into one corner of the chart</li>
+        <li>log(0) is undefined: use <code>np.log1p(x)</code> = log(1 + x) when zeros are possible</li>
+        <li>Report results in the <b>original</b> units</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">The mean of \(\log_{10}(\text{spend})\) is <b>3.02</b>. A student reports: "average spend = 10<sup>3.02</sup> = ฿1,036". What is wrong?</div>
+        <ol class="options">
+          <li><b>A</b>Nothing: the log can be undone afterwards</li>
+          <li><b>B</b>They should have used the natural log</li>
+          <li class="correct fragment" data-step="1"><b>C</b>฿1,036 is the geometric mean (a typical customer), not the mean</li>
+          <li><b>D</b>You cannot take the log of money</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w08/check-logmean.svg" alt="Histogram of spend on a log axis: 10 to the mean of log is ฿1,036, the median ฿1,193, the mean ฿2,048"></figure>
+        <p class="small mt">\(10^{\text{mean of log}}\) is the <b>geometric mean</b>: ฿1,036, close to the median (฿1,193). The mean is <b>฿2,048</b>, about twice as large.</p>
+        <p class="small muted">Undoing the log after averaging is not the same as averaging the original values. Say which one you report.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Binning and encoding categories</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card pink fragment">
+        <h3>Binning</h3>
+        <p>Numbers → groups: recency 0–30, 31–90, 90+ days. Easier to read; loses detail.</p>
+        <p class="mt"><code>pd.cut(x, bins=[0,30,90,999])</code></p>
+      </div>
+      <div class="card pink fragment">
+        <h3>Ordinal codes</h3>
+        <p>Categories with an order: 18-24 → 0, 25-34 → 1, …, 55+ → 4.</p>
+        <p class="mt">The order is real, so the numbers can keep it.</p>
+      </div>
+      <div class="card pink fragment">
+        <h3>One-hot</h3>
+        <p>Categories with no order: province → one 0/1 column per province.</p>
+        <p class="mt"><code>pd.get_dummies(df.province)</code></p>
+      </div>
+    </div>
+    <div class="block alert mt fragment">
+      <div class="block-title">Trap</div>
+      <div class="block-body small">Coding Bangkok = 1, Chiang Mai = 2, Phuket = 3 tells a method that Phuket is "more" than Bangkok and that Chiang Mai is halfway between them.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Feature selection vs feature extraction</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card">
+        <h3>Selection: keep some columns</h3>
+        <p>Drop columns you do not need or cannot trust, e.g. <code>signup_date</code> with 227 BE dates for a question about February sales.</p>
+      </div>
+      <div class="card">
+        <h3>Extraction: build new columns</h3>
+        <p>Combine columns into new ones: <code>total_spend</code>, <code>n_orders</code>, <code>recency_days</code> from the order rows. PCA (Week 10) builds new columns automatically.</p>
+      </div>
+    </div>
+    <div class="think mt fragment">
+      <div class="label"><i data-icon="code"></i> LIVE DEMO · 5 MIN</div>
+      <p style="font-size:22px">Notebook <code>w08-demo</code>, part 4: groupby → customer table → <code>StandardScaler</code> → <code>get_dummies</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">A group codes 12 provinces as 1–12 and reports "the average customer province is 4.3". What should they have done?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>Use min-max scaling on the codes</li>
+        <li class="correct fragment" data-step="1"><b>B</b>One-hot encode province (or report counts per province)</li>
+        <li><b>C</b>Use ordinal codes sorted by population</li>
+        <li><b>D</b>Take the log of the codes</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A and D: scaling a meaningless number keeps it meaningless. C: provinces have no natural order for this question; sorting by population makes up one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 6: LOG (~8 min) -->
+<section class="slide divider" data-title="The preprocessing log">
+  <p class="tagline">If it is not in the log, nobody can repeat it, including you next week.</p>
+</section>
+
+<section class="slide">
+  <h2>What one log entry looks like</h2>
+  <div class="content">
+    <table class="dt full" style="font-size:16px">
+      <tr><th>#</th><th>Step</th><th>Rule</th><th>Rows before → after</th><th>Why</th></tr>
+      <tr><td>1</td><td>Missing tokens</td><td>"-", "—", "N/A", "", "null" → NaN</td><td>2,501 → 2,501 (14 qty NaN)</td><td>Same meaning, many spellings</td></tr>
+      <tr><td>2</td><td>Duplicates</td><td>drop_duplicates on order_id</td><td>2,501 → 2,326</td><td>January exported twice</td></tr>
+      <tr><td>3</td><td>Price</td><td>remove non-digits, to number</td><td>73 NaN → 0 NaN</td><td>"฿" format from 22 Feb</td></tr>
+      <tr><td>4</td><td>Dates</td><td>day first; BE year − 543</td><td>302 LINE dates fixed</td><td>Admin types BE dates</td></tr>
+      <tr><td>5</td><td>qty outlier</td><td>SP-00010: 200 → 2</td><td>1 row changed</td><td>total 118 = 2 × 59</td></tr>
+      <tr><td>6</td><td>Customers</td><td>keep latest row per id</td><td>940 → 900</td><td>Re-registered on 11.11</td></tr>
+      <tr><td>7</td><td>Join</td><td>orders left join customers, m:1</td><td>3,329 → 3,329</td><td>Every order kept</td></tr>
+    </table>
+    <p class="small muted mt">Project 2: hand in a log like this with your clean dataset (week 10).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Exit ticket</h2>
+  <div class="content top">
+    <div class="poll">
+      <div class="question" style="font-size:22px">1. Which value does <code>read_csv</code> <b>not</b> treat as missing by default?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>""</li><li><b>B</b>N/A</li><li class="correct fragment" data-step="1"><b>C</b>-</li><li><b>D</b>null</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">2. A LINE date reads <code>08/02/2570</code>. What is it?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>2 Aug 2027</li><li class="correct fragment" data-step="1"><b>B</b>8 Feb 2027</li><li><b>C</b>8 Feb 2570</li><li><b>D</b>an error</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">3. Before a left join, what must be true of the right-hand table's key?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>sorted</li><li><b>B</b>numeric</li><li class="correct fragment" data-step="1"><b>C</b>unique</li><li><b>D</b>no NaN</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Today in one slide</h2>
+  <div class="content">
+    <div class="cols">
+      <ol class="steps done">
+        <li><span>Profile before you change anything</span></li>
+        <li><span>One written rule per problem</span></li>
+        <li><span>Drop, fill or flag: from the reason, not by habit</span></li>
+        <li><span>Count rows after every stack and join</span></li>
+        <li><span>Scale and encode for the method you will use</span></li>
+      </ol>
+      <div>
+        <div class="block info">
+          <div class="block-title">Project 2 kickoff (due this week)</div>
+          <div class="block-body small">
+            <ul class="clean">
+              <li>Groups of 3–4, main question, users</li>
+              <li>Sources you will combine (at least 2)</li>
+              <li>Your data plan: what you will clean and how</li>
+            </ul>
+          </div>
+        </div>
+        <div class="block example mt">
+          <div class="block-title">Next week</div>
+          <div class="block-body small">The shop's reviews: "555", emoji and Thai words with no spaces.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/math.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

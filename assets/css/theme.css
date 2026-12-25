@@ -833,10 +833,9 @@ table.sched-score.grades td:first-child { font-weight: 800; color: var(--chula-p
 }
 
 /* =========================================================================
-   2301266 ELEMENTARY DATA LITERACY additions (index.html)
-   Two sessions per week (Tue 1 hr, Fri 2 hr), rubric tables, project briefs.
+   2301266 ELEMENTARY DATA LITERACY additions (index.html, schedule.html)
+   Two sessions per week (Tue 1 hr, Fri 2 hr), learning outcomes.
    ========================================================================= */
-.dl-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; font-weight: 600; font-size: 16px; }
 .dl-legend { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
 .dl-legend .pill { font-size: 12px; }
 table.dl-sched td.c-date { width: 118px; }
@@ -866,36 +865,9 @@ table.dl-sched tr.now td.c-date .now-tag { display: block; margin-top: 4px; }
 table.dl-clo { border-collapse: collapse; font-size: 17px; margin: 4px 0 14px; }
 table.dl-clo td { padding: 5px 14px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
 table.dl-clo td:first-child { font-weight: 800; color: var(--chula-pink); white-space: nowrap; }
-.card.dl-policy { margin-top: 18px; }
-.dl-policy ul, .dl-brief ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.55; }
-.dl-brief { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-.dl-brief h4 { margin: 14px 0 4px; font-size: 17px; color: var(--navy); }
-.dl-brief h4:first-child { margin-top: 0; }
-.dl-brief p { font-size: 16px; color: var(--text); line-height: 1.55; }
-table.dl-ms { border-collapse: collapse; font-size: 15px; width: 100%; }
-table.dl-ms td { padding: 4px 10px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
-table.dl-ms td:first-child { font-weight: 800; color: var(--chula-pink); white-space: nowrap; }
-
-.dl-rubric-wrap { overflow-x: auto; margin-top: 18px; }
-table.rubric { width: 100%; min-width: 860px; border-collapse: separate; border-spacing: 0; background: var(--surface);
-  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 14px; line-height: 1.45; }
-table.rubric th { background: var(--navy); color: #fff; text-align: left; padding: 9px 12px; font-size: 14px; }
-table.rubric td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
-table.rubric td:first-child { width: 20%; }
-table.rubric td:first-child span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
-table.rubric td:nth-child(2) { font-weight: 800; color: var(--chula-pink); text-align: center; width: 64px; }
-table.rubric th:nth-child(3), table.rubric td:nth-child(3) { background-clip: padding-box; }
-table.rubric td:nth-child(3) { background: var(--pastel-green-soft); }
 
 @media screen and (max-width: 760px) {
-  .dl-brief { grid-template-columns: 1fr; }
   table.dl-sched td.c-week { border-right: 0; }
   table.dl-sched tr.s-fri td.c-date::before { content: none; }
   table.dl-sched .hrs { display: inline; margin-left: 6px; }
-}
-@media print {
-  .dl-nav { display: none; }
-  .dl-rubric-wrap { overflow: visible; }
-  table.rubric { min-width: 0; font-size: 10.5px; }
-  table.rubric tr { break-inside: avoid; }
 }

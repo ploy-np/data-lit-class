@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 · Text Data Preprocessing · 2301266 Elementary Data Literacy</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2301266 · Data Literacy · Week 9"
+      data-pdf="pdf/w09-text-preprocessing.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ===================================================== TITLE -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2301266 Elementary Data Literacy · Week 9</div>
+    <h1>Data Analytics III:<br>Text Data Preprocessing</h1>
+    <div class="subtitle">From messy Thai and English reviews to a TF-IDF table</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ===================================================== HOOK (~8 min) -->
+<section class="slide">
+  <h2>"What do customers talk about most?"</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div>
+        <p class="small muted mb">The intern counted words in the shop's 1,276 reviews with <code>text.split()</code>. Top 6:</p>
+        <div class="probs" style="grid-template-columns:1fr">
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b>555</b><div class="bar" style="width:100%;background:var(--chula-pink)"></div><span>149</span></div>
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b>so</b><div class="bar" style="width:59%"></div><span>88</span></div>
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b>55555+</b><div class="bar" style="width:56%"></div><span>83</span></div>
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b style="font-size:17px">https://lin.ee/baankhanom</b><div class="bar" style="width:52%"></div><span>77</span></div>
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b>สั่งเมื่อวานได้วันนี้</b><div class="bar" style="width:51%"></div><span>76</span></div>
+          <div class="p" style="grid-template-columns:300px 1fr 56px"><b>ส่งไวมาก</b><div class="bar" style="width:50%"></div><span>74</span></div>
+        </div>
+      </div>
+      <div class="think fragment">
+        <div class="label"><i data-icon="chat"></i> THINK · 2 MIN</div>
+        <p>"Customers talk about 555 most." What went wrong?</p>
+        <div class="hint">Look at each of the six "words". Which ones are not words?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What the reviews really look like</h2>
+  <div class="content">
+    <table class="dt full" style="font-size:19px">
+      <tr><th>id</th><th>stars</th><th>review_text</th></tr>
+      <tr><td>R00001</td><td>4</td><td>arrived next dayyyy&nbsp; ได้ของเร็ววววว&nbsp; ขอบคุณครับ</td></tr>
+      <tr><td>R00002</td><td>1</td><td>ราคาแรงไปหน่อยราคาสูงไปไม่ซื้ออีกแล้ว😢😢😢@baankhanom</td></tr>
+      <tr><td>R00017</td><td>4</td><td>fast deliveryyyyแพ็คสวยมากชอบมาก😍😍😍</td></tr>
+      <tr><td>R00058</td><td>4</td><td>fresh and tastyจะสั่งอีกค่ะ5555</td></tr>
+    </table>
+    <div class="cols c4 mt fragment" style="gap:14px">
+      <div class="card yellow"><h3>505</h3><p>reviews with emoji</p></div>
+      <div class="card yellow"><h3>741</h3><p>with stretched letters (มากกก)</p></div>
+      <div class="card yellow"><h3>418</h3><p>with 555</p></div>
+      <div class="card yellow"><h3>486</h3><p>with English words</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>write regular expressions that remove links, mentions, emoji and "555"</span></li>
+      <li><span>normalise Thai text and split it into words with PyThaiNLP</span></li>
+      <li><span>decide which stopwords to remove, and which to keep</span></li>
+      <li><span>build bag-of-words and TF-IDF tables, and compute TF-IDF by hand</span></li>
+      <li><span>count words and word pairs, and say what a word cloud hides</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The text pipeline</h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node white fragment" data-step="1">Raw text</div>
+      <div class="arrow short fragment" data-step="2"></div>
+      <div class="node green fragment" data-step="2">Clean<small>regex</small></div>
+      <div class="arrow short fragment" data-step="3"></div>
+      <div class="node green fragment" data-step="3">Normalise<small>case, Unicode</small></div>
+      <div class="arrow short fragment" data-step="4"></div>
+      <div class="node blue fragment" data-step="4">Tokenize<small>split into words</small></div>
+      <div class="arrow short fragment" data-step="5"></div>
+      <div class="node yellow fragment" data-step="5">Stopwords<small>remove carefully</small></div>
+      <div class="arrow short fragment" data-step="6"></div>
+      <div class="node fragment" data-step="6">Count / TF-IDF<small>numbers</small></div>
+    </div>
+    <ul class="clean small mt-lg fragment" data-step="7">
+      <li><b>Corpus</b> = all 1,276 reviews. <b>Document</b> = one review. <b>Token</b> = one word (or emoji, or number).</li>
+      <li>The result is a table: <b>one row per review, one column per word</b>. Week 10 draws this table as a map.</li>
+      <li>The order matters: clean <b>before</b> you tokenize (we will see why).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== PART 1: REGEX (~20 min) -->
+<section class="slide divider" data-title="Clean with regular expressions">
+  <p class="tagline">A pattern that describes the text you want to find.</p>
+</section>
+
+<section class="slide">
+  <h2>Regular expressions: the pieces you need</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Pattern</th><th>Means</th><th>Finds in our reviews</th></tr>
+      <tr><td><code>https?://\S+</code></td><td>"http" or "https", "://", then any non-space characters</td><td>https://lin.ee/baankhanom</td></tr>
+      <tr><td><code>[@#]\S+</code></td><td>@ or #, then non-space characters</td><td>@baankhanom, #ขนมไทย</td></tr>
+      <tr><td><code>\d+</code></td><td>one or more digits</td><td>7, 555, 1290</td></tr>
+      <tr><td><code>[ก-๙]+</code></td><td>one or more Thai characters</td><td>อร่อยมาก</td></tr>
+      <tr><td><code>(.)\1{2,}</code></td><td>any character, then the same character 2+ more times</td><td>กกก in มากกกก, yyy in dayyyy</td></tr>
+    </table>
+    <p class="small muted mt"><code>\S</code> = not a space · <code>+</code> = one or more · <code>?</code> = optional · <code>{2,}</code> = two or more · <code>( )</code> = remember this part · <code>\1</code> = the remembered part again</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Cleaning one review, step by step</h2>
+  <div class="content">
+    <div class="derive" style="font-size:22px;row-gap:10px">
+      <div class="row"><div><code>fast deliveryyyyแพ็คสวยมากชอบมาก😍😍😍 #BaanKhanom</code></div><div class="why">raw</div></div>
+      <div class="row fragment" data-step="1"><div><code>fast deliveryyyyแพ็คสวยมากชอบมาก😍😍😍</code></div><div class="why fragment" data-step="1">remove <code>[@#]\S+</code></div></div>
+      <div class="row fragment" data-step="2"><div><code>fast deliveryyyyแพ็คสวยมากชอบมาก</code></div><div class="why fragment" data-step="2">remove emoji</div></div>
+      <div class="row fragment" data-step="3"><div><code>fast deliveryแพ็คสวยมากชอบมาก</code></div><div class="why fragment" data-step="3"><code>(.)\1{2,}</code> → <code>\1</code></div></div>
+      <div class="row fragment" data-step="4"><div><code>fast deliveryแพ็คสวยมากชอบมาก</code></div><div class="why fragment" data-step="4">lower case (no change here)</div></div>
+    </div>
+    <div class="block alert mt fragment" data-step="5">
+      <div class="block-title">Decide, then write it down</div>
+      <div class="block-body small">Emoji carry feeling (😡 vs 😍). Removing them is a <b>choice</b>. Another option: replace each emoji with a word, e.g. 😡 → "angry". Put the choice in the log.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A trap: <code>\b</code> does not work with Thai</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="small muted"><code>\b</code> means "a word boundary": the edge between a letter and a non-letter. Python counts <b>Thai letters as letters</b>.</p>
+        <table class="dt full mt" style="font-size:18px">
+          <tr><th>Pattern</th><th>"ค่ะ5555"</th><th>"5550 บาท"</th><th>found in reviews</th></tr>
+          <tr><td><code>\b5{3,}</code></td><td class="bad">not found</td><td class="bad">removes 555</td><td>305</td></tr>
+          <tr class="fragment"><td><code>(?&lt;!\d)5{3,}\+?(?!\d)</code></td><td class="good">removed</td><td class="good">kept</td><td>418</td></tr>
+        </table>
+      </div>
+      <ul class="clean small">
+        <li class="fragment"><code>(?&lt;!\d)</code> = "no digit just before"</li>
+        <li class="fragment"><code>(?!\d)</code> = "no digit just after"</li>
+        <li class="fragment">The first pattern misses <b>113 of 418</b> laughs (27%)</li>
+        <li class="fragment">Always <b>count matches</b> before and after a change, and read 10 random rows</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: write the regex</h2>
+  <div class="content">
+    <p class="small muted">Side case: complaints sent to a city service (Traffy Fondue style). Example:</p>
+    <div class="card mb" style="font-size:21px">ถนนซอยลาดพร้าว 101 มีหลุมใหญ่มากกกก รถตกไป 2 คันแล้ว ติดต่อ 081-234-5678 หรือ 0898765432 @เขตจตุจักร</div>
+    <ol class="exlist">
+      <li><div>Find both phone numbers.<p class="answer fragment" data-step="2"><code>0\d{1,2}-?\d{3}-?\d{4}</code>: "0", 1–2 digits, optional "-", 3 digits, optional "-", 4 digits.</p></div></li>
+      <li><div>Remove the @mention, but keep the district name for analysis.<p class="answer fragment" data-step="2"><code>re.sub(r"@(\S+)", r"\1", t)</code>: keep what comes after @.</p></div></li>
+      <li><div>Turn มากกกก into มาก, but do not change "101".<p class="answer fragment" data-step="2"><code>([ก-๙a-z])\1{2,}</code> → <code>\1</code>: repeat only letters, not digits.</p></div></li>
+    </ol>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="4"></span> <span class="small muted">&nbsp;In pairs. Test at regex101.com.</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 1: one cleaning function</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 6 MIN</div>
+        <p style="font-size:22px">Notebook <code>w09-demo</code>, part 1</p>
+        <ul class="clean small">
+          <li>Apply to all 1,276 reviews</li>
+          <li>Count matches of each pattern before and after</li>
+          <li>Print 10 random rows, raw next to clean</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:13px">EMOJI = re.<span class="f">compile</span>(<span class="s">"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]+"</span>)
+
+<span class="k">def</span> <span class="f">clean_text</span>(t):
+    t = re.<span class="f">sub</span>(<span class="s">r"https?://\S+"</span>, <span class="s">" "</span>, t)          <span class="c"># links</span>
+    t = re.<span class="f">sub</span>(<span class="s">r"[@#]\S+"</span>, <span class="s">" "</span>, t)               <span class="c"># mentions, hashtags</span>
+    t = EMOJI.<span class="f">sub</span>(<span class="s">" "</span>, t)                       <span class="c"># emoji</span>
+    t = re.<span class="f">sub</span>(<span class="s">r"(?&lt;!\d)5{3,}\+?(?!\d)"</span>, <span class="s">" "</span>, t) <span class="c"># 555</span>
+    t = re.<span class="f">sub</span>(<span class="s">r"(.)\1{2,}"</span>, <span class="s">r"\1"</span>, t)           <span class="c"># มากกก → มาก</span>
+    <span class="k">return</span> t.<span class="f">lower</span>()</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">Which pattern removes the laugh in "ค่ะ5555" but keeps the price in "ราคา 5550 บาท"?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b><code>\b5{3,}\b</code></li>
+        <li><b>B</b><code>5+</code></li>
+        <li class="correct fragment" data-step="1"><b>C</b><code>(?&lt;!\d)5{3,}\+?(?!\d)</code></li>
+        <li><b>D</b><code>\d{4}</code></li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: no boundary between "ะ" and "5". B: deletes every 5, including in 5550. D: deletes 5550 and keeps "555".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 2: NORMALISE (~7 min) -->
+<section class="slide divider" data-title="Normalise">
+  <p class="tagline">Make the same word look the same.</p>
+</section>
+
+<section class="slide">
+  <h2>Same word, different characters</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Looks like</th><th>Typed as</th><th>Fix</th></tr>
+      <tr><td>Fast / fast / FAST</td><td>different upper and lower case</td><td><code>.lower()</code> (English only; Thai has no case)</td></tr>
+      <tr class="fragment"><td>แพง</td><td>เ + เ + พง (two "sara e")</td><td><code>normalize()</code> → แพง</td></tr>
+      <tr class="fragment"><td>น้ำ</td><td>ทำ with the tone mark and ำ in a different order</td><td><code>normalize()</code> → น้ำ</td></tr>
+      <tr class="fragment"><td>ช้าาาา</td><td>repeated vowel</td><td><code>normalize()</code> → ช้า</td></tr>
+      <tr class="fragment"><td>ดีมากกกก</td><td>repeated consonant</td><td><code>normalize()</code> does <b>not</b> fix it → regex</td></tr>
+    </table>
+    <p class="small muted mt fragment"><code>from pythainlp.util import normalize</code>. These strings look the same on screen, but <code>"เเพง" == "แพง"</code> is <b>False</b>, so a counter sees two different words.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">Two reviews both show "แพง" on screen, but your counter counts them as two different words. Most likely reason?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>One review is in a different font</li>
+        <li class="correct fragment" data-step="1"><b>B</b>They are made of different Unicode characters (e.g. เ+เ instead of แ)</li>
+        <li><b>C</b>The counter is case-sensitive</li>
+        <li><b>D</b>One of them has a stopword inside</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: the file stores characters, not fonts. C: Thai has no upper and lower case. D: a stopword would be a separate token.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 3: TOKENIZE (~17 min) -->
+<section class="slide divider" data-title="Tokenize: split text into words">
+  <p class="tagline">English has spaces between words. Thai does not.</p>
+</section>
+
+<section class="slide">
+  <h2>Why <code>split()</code> fails on Thai</h2>
+  <div class="content">
+    <p class="small muted">English: spaces mark the words.</p>
+    <div class="tokens"><span class="tok">fast</span><span class="tok">delivery</span><span class="tok">and</span><span class="tok">fresh</span></div>
+    <p class="small muted mt">Thai with <code>split()</code>: one review, one "word".</p>
+    <div class="tokens"><span class="tok">อร่อยมากขอบคุณครับ</span></div>
+    <p class="small muted mt fragment" data-step="1">Thai with a word tokenizer (PyThaiNLP, <code>newmm</code>):</p>
+    <div class="tokens fragment" data-step="1"><span class="tok">อร่อย</span><span class="tok">มาก</span><span class="tok">ขอบคุณ</span><span class="tok">ครับ</span></div>
+    <p class="small mt fragment" data-step="2">317 of our 1,276 reviews contain no space at all. In the others, a space usually separates <b>phrases</b>, not words.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How a dictionary tokenizer works</h2>
+  <div class="content">
+    <ul class="clean small">
+      <li><code>newmm</code> (the default) looks up a word list of about 62,000 Thai words</li>
+      <li>It chooses the split that uses the <b>fewest words</b>, all found in the dictionary</li>
+      <li>Other engines give other splits. Same sentence, two engines:</li>
+    </ul>
+    <p class="small mt"><b>newmm</b></p>
+    <div class="tokens"><span class="tok">ส่ง</span><span class="tok">ไว</span><span class="tok">มาก</span><span class="tok">ขนม</span><span class="tok">อร่อย</span><span class="tok">ทุก</span><span class="tok">ชิ้น</span><span class="tok">จะ</span><span class="tok">สั่ง</span><span class="tok">อีก</span><span class="tok">ค่ะ</span></div>
+    <p class="small mt fragment" data-step="1"><b>mm</b> (older maximal matching)</p>
+    <div class="tokens fragment" data-step="1"><span class="tok">ส่ง</span><span class="tok">ไว</span><span class="tok">มาก</span><span class="tok">ขนมอร่อย</span><span class="tok">ทุกชิ้น</span><span class="tok">จะ</span><span class="tok">สั่ง</span><span class="tok">อีกค่ะ</span></div>
+    <p class="small muted mt fragment" data-step="2">Different splits → different word counts. Choose one engine and write it in the log.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Two traps of word splitting</h2>
+  <div class="content">
+    <div class="cols stretch">
+      <div class="card">
+        <h3>The same letters, two meanings</h3>
+        <p>"ตากลม" = ตา | กลม (round eyes) or ตาก | ลม (sit out in the wind).</p>
+        <div class="tokens mt" style="font-size:22px"><span class="tok">ฉัน</span><span class="tok">ไป</span><span class="tok">ตากลม</span><span class="tok">ที่</span><span class="tok">ชายหาด</span></div>
+        <p class="mt">newmm keeps "ตากลม" as one token. A dictionary cannot read the meaning.</p>
+      </div>
+      <div class="card fragment">
+        <h3>Tokenizing before cleaning</h3>
+        <p>Without the cleaning step, a stretched word breaks:</p>
+        <div class="tokens mt" style="font-size:22px"><span class="tok">ของ</span><span class="tok">มา</span><span class="tok">ช้า</span><span class="tok">าาาา</span></div>
+        <p class="mt">"าาาา" becomes a new "word" in the table. This is why we clean first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: split by hand, then check</h2>
+  <div class="content">
+    <ol class="exlist">
+      <li><div style="font-size:26px">ไม่อร่อยเลยไม่ซื้ออีกแล้ว<div class="tokens fragment mt" data-step="2" style="font-size:22px"><span class="tok">ไม่</span><span class="tok">อร่อย</span><span class="tok">เลย</span><span class="tok">ไม่</span><span class="tok">ซื้อ</span><span class="tok">อีกแล้ว</span></div></div></li>
+      <li><div style="font-size:26px">กล่องของขวัญสวยมาก<div class="tokens fragment mt" data-step="2" style="font-size:22px"><span class="tok">กล่อง</span><span class="tok">ของขวัญ</span><span class="tok">สวย</span><span class="tok">มาก</span></div></div></li>
+      <li><div style="font-size:26px">บ้านขนมส่งไว<div class="tokens fragment mt" data-step="2" style="font-size:22px"><span class="tok">บ้าน</span><span class="tok">ขนม</span><span class="tok">ส่ง</span><span class="tok">ไว</span></div><p class="answer fragment" data-step="3">The shop name is split into two words. Fix: add "บ้านขนม" to a custom dictionary (demo 2).</p></div></li>
+    </ol>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span> <span class="small muted">&nbsp;Draw a line between the words. Then compare with newmm.</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo 2: tokenize the reviews</h2>
+  <div class="content">
+    <div class="cols wide-right">
+      <div class="think">
+        <div class="label"><i data-icon="code"></i> LIVE DEMO · 6 MIN</div>
+        <p style="font-size:22px">Notebook <code>w09-demo</code>, part 2</p>
+        <ul class="clean small">
+          <li>Compare <code>newmm</code> and <code>mm</code> on 5 reviews</li>
+          <li>Add the shop name to a custom dictionary</li>
+          <li>Count all tokens: 7,040 in 1,276 reviews</li>
+        </ul>
+      </div>
+<pre class="code" style="font-size:14.5px"><span class="k">from</span> pythainlp.tokenize <span class="k">import</span> word_tokenize
+<span class="k">from</span> pythainlp.corpus <span class="k">import</span> thai_words
+<span class="k">from</span> pythainlp.util <span class="k">import</span> dict_trie, normalize
+
+words = <span class="f">dict_trie</span>(<span class="f">set</span>(<span class="f">thai_words</span>()) | {<span class="s">"บ้านขนม"</span>})
+
+<span class="k">def</span> <span class="f">tokenize</span>(t):
+    t = <span class="f">normalize</span>(<span class="f">clean_text</span>(t))
+    <span class="k">return</span> [w <span class="k">for</span> w <span class="k">in</span> <span class="f">word_tokenize</span>(t, custom_dict=words)
+            <span class="k">if</span> w.<span class="f">strip</span>()]</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">In the intern's count, "สั่งเมื่อวานได้วันนี้" was one "word" with 76 uses. Why?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>It is a fixed expression in Thai</li>
+        <li class="correct fragment" data-step="1"><b>B</b><code>split()</code> cuts only at spaces, and Thai has no spaces between words</li>
+        <li><b>C</b>The text was not lower-cased</li>
+        <li><b>D</b>PyThaiNLP does not know these words</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: it is four words: สั่ง เมื่อวาน ได้ วันนี้. C: Thai has no case. D: the intern never used PyThaiNLP.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BREAK -->
+<section class="slide plain" style="background:var(--surface)">
+  <div class="content" style="align-items:center;text-align:center">
+    <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
+    <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
+    <p class="lead muted">Back in 10 minutes: the stopword list that deletes the complaints.</p>
+    <div class="mt"><span class="timer" data-minutes="10"></span></div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 4: STOPWORDS (~11 min) -->
+<section class="slide divider" data-title="Stopwords, stemming and lemmatization">
+  <p class="tagline">Remove words that carry no meaning for your question, and only those.</p>
+</section>
+
+<section class="slide">
+  <h2>Stopwords: very common words</h2>
+  <div class="content">
+    <div class="cols">
+      <ul class="clean small">
+        <li>Words like ที่, และ, ค่ะ, ครับ, the, and appear everywhere and say little about a topic</li>
+        <li>PyThaiNLP has a list of <b>1,030</b> Thai stopwords: <code>thai_stopwords()</code></li>
+        <li>On our reviews it removes <b>41% of all tokens</b> (7,040 → 4,187)</li>
+      </ul>
+      <div class="flow vertical fragment">
+        <div class="tokens" style="font-size:22px"><span class="tok">ราคา</span><span class="tok">แรง</span><span class="tok">ไป</span><span class="tok">หน่อย</span><span class="tok">ราคา</span><span class="tok">สูง</span><span class="tok">ไป</span><span class="tok">ไม่</span><span class="tok">ซื้อ</span><span class="tok">อีกแล้ว</span></div>
+        <div class="arrow"></div>
+        <div class="tokens" style="font-size:22px"><span class="tok">ราคา</span><span class="tok">แรง</span><span class="tok">ราคา</span><span class="tok">ไม่</span><span class="tok">ซื้อ</span><span class="tok">อีกแล้ว</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The trap: the list deletes the complaint</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Review (1 star)</th><th>After the default stopword list</th></tr>
+      <tr><td>ส่งช้ามากแพงไปนิดดดดดปรับปรุงด่วน😢😢😢</td><td class="bad">แพง · ปรับปรุง · ด่วน</td></tr>
+      <tr><td>ไม่อร่อยเลยไม่ซื้ออีกแล้ว</td><td class="bad">อร่อย · ซื้อ · อีกแล้ว</td></tr>
+    </table>
+    <ul class="clean small mt">
+      <li class="fragment"><b>ส่ง</b> (send), <b>ช้า</b> (slow), <b>มาก</b> (very) and <b>ไม่</b> (not) are all on the default list</li>
+      <li class="fragment">"Not tasty" becomes "tasty". 69 reviews contain ไม่.</li>
+      <li class="fragment">Fix: remove the default list <b>minus a keep list</b> that you choose for your question</li>
+    </ul>
+<pre class="code mt fragment" style="font-size:16px">KEEP = {<span class="s">"ไม่"</span>, <span class="s">"ส่ง"</span>, <span class="s">"ช้า"</span>, <span class="s">"มาก"</span>, <span class="s">"ไว"</span>, <span class="s">"เร็ว"</span>}
+STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KEEP) | {<span class="s">"ค่ะ"</span>, <span class="s">"ครับ"</span>, <span class="s">"so"</span>, <span class="s">"and"</span>, <span class="s">"the"</span>}</pre>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Stemming and lemmatization (English)</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card">
+        <h3>Stemming: cut the ending</h3>
+        <div class="tokens mt" style="font-size:20px"><span class="tok">delivered</span><span class="tok">delivering</span><span class="tok">delivery</span></div>
+        <p class="mt">→ <code>deliv</code>, <code>deliv</code>, <code>deliveri</code> (Porter stemmer). Fast, but the result may not be a word, and related words may still differ.</p>
+      </div>
+      <div class="card">
+        <h3>Lemmatization: the dictionary form</h3>
+        <div class="tokens mt" style="font-size:20px"><span class="tok">delivered</span><span class="tok">better</span><span class="tok">boxes</span></div>
+        <p class="mt">→ <code>deliver</code>, <code>good</code>, <code>box</code>. Needs a dictionary and the part of speech.</p>
+      </div>
+    </div>
+    <div class="block info mt fragment">
+      <div class="block-title">Thai</div>
+      <div class="block-body small">Thai words do not change form (no "-ed", no plural "-s"), so Thai text does not need stemming. For mixed reviews, stem only the English tokens, or skip it when English is a small part.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="poll">
+      <div class="question">After removing stopwords, a 1-star review "ไม่อร่อย" counts as a mention of "อร่อย" (tasty). Which step caused this?</div>
+      <ol class="options" style="max-width:1000px">
+        <li><b>A</b>Lower-casing</li>
+        <li class="correct fragment" data-step="1"><b>B</b>Removing stopwords: "ไม่" is on the default list</li>
+        <li><b>C</b>Removing emoji</li>
+        <li><b>D</b>Word segmentation</li>
+      </ol>
+      <p class="small muted fragment mt" data-step="2">A: Thai has no case. C: there was no emoji. D: segmentation split it correctly into ไม่ | อร่อย; the next step threw ไม่ away.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 5: TF-IDF (~25 min) -->
+<section class="slide divider" data-title="From words to numbers: bag-of-words and TF-IDF">
+  <p class="tagline">One row per review, one column per word.</p>
+</section>
+
+<section class="slide">
+  <h2>Bag-of-words: count each word in each review</h2>
+  <div class="content">
+    <div class="cols" style="grid-template-columns:0.8fr 1.4fr">
+      <table class="dt full">
+        <tr><th>doc</th><th>tokens</th></tr>
+        <tr><td>D1</td><td>ส่ง ไว อร่อย</td></tr>
+        <tr><td>D2</td><td>ส่ง ช้า กล่อง บุบ</td></tr>
+        <tr><td>D3</td><td>อร่อย อร่อย หวาน</td></tr>
+      </table>
+      <table class="dt full compare fragment" style="text-align:center">
+        <tr><th></th><th>ส่ง</th><th>ไว</th><th>อร่อย</th><th>ช้า</th><th>กล่อง</th><th>บุบ</th><th>หวาน</th></tr>
+        <tr><td class="rowhead">D1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td class="rowhead">D2</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td class="rowhead">D3</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+      </table>
+    </div>
+    <ul class="clean small mt fragment">
+      <li>"Bag": the <b>order</b> of words is lost. "ไม่ ส่ง ไว" and "ส่ง ไม่ ไว" give the same row.</li>
+      <li>Problem: words that appear in many reviews (มาก: 439 times) get the biggest numbers, but they say little about a review.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>TF-IDF: frequent here, rare elsewhere</h2>
+  <div class="content">
+    <div class="eq">
+      \[ \text{tf-idf}(w, d) \;=\; \underbrace{\text{tf}(w,d)}_{\text{count of } w \text{ in } d} \;\times\; \underbrace{\log_{10}\frac{N}{\text{df}(w)}}_{\text{idf: rare words score high}} \]
+    </div>
+    <p class="small muted mt">\(N\) = number of documents (3) · \(\text{df}(w)\) = number of documents that contain \(w\)</p>
+    <table class="dt full compare mt fragment" style="text-align:center">
+      <tr><th>word</th><th>ส่ง</th><th>ไว</th><th>อร่อย</th><th>ช้า</th><th>กล่อง</th><th>บุบ</th><th>หวาน</th></tr>
+      <tr><td class="rowhead">df</td><td>2</td><td>1</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td class="rowhead">idf = log₁₀(3/df)</td><td>0.18</td><td>0.48</td><td>0.18</td><td>0.48</td><td>0.48</td><td>0.48</td><td>0.48</td></tr>
+    </table>
+    <p class="small mt fragment">A word in <b>every</b> document has idf = log₁₀(3/3) = <b>0</b>: it cannot tell documents apart.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: compute the TF-IDF table</h2>
+  <div class="content">
+    <table class="dt full compare" style="text-align:center">
+      <tr><th></th><th>ส่ง</th><th>ไว</th><th>อร่อย</th><th>ช้า</th><th>กล่อง</th><th>บุบ</th><th>หวาน</th></tr>
+      <tr><td class="rowhead">D1</td><td>0.18</td><td>0.48</td><td>0.18</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td class="rowhead">D2</td><td class="fragment" data-step="2">0.18</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0.48</td><td class="fragment" data-step="2">0.48</td><td class="fragment" data-step="2">0.48</td><td class="fragment" data-step="2">0</td></tr>
+      <tr><td class="rowhead">D3</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0.35</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0</td><td class="fragment" data-step="2">0.48</td></tr>
+    </table>
+    <ol class="exlist mt">
+      <li><div>Fill in rows D2 and D3. (D1 is done.)</div></li>
+      <li><div>In D3, "อร่อย" appears twice. Why is its score still lower than "หวาน"?<p class="answer fragment" data-step="3">2 × 0.18 = 0.35 &lt; 1 × 0.48: อร่อย is in 2 of 3 reviews, หวาน in only 1.</p></div></li>
+    </ol>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="6"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The real table: 1,276 reviews × 87 words</h2>
+  <div class="content">
+    <div class="cols">
+      <ul class="clean small">
+        <li><b>95.7% of the cells are 0</b>: each review uses only a few of the 87 words</li>
+        <li>Stored as a <b>sparse matrix</b>: only the non-zero cells are kept</li>
+        <li>Real review sets have thousands of word columns; ours is small because the data is synthetic</li>
+        <li class="fragment">scikit-learn's <code>TfidfVectorizer</code> uses a slightly different formula (natural log, +1 smoothing, each row scaled to length 1). The numbers differ from the hand calculation; the ranking of words is similar.</li>
+      </ul>
+<pre class="code" style="font-size:13.5px"><span class="k">from</span> sklearn.feature_extraction.text <span class="k">import</span> TfidfVectorizer
+
+vec = <span class="f">TfidfVectorizer</span>(analyzer=tokenize_and_filter,
+                      min_df=<span class="n">2</span>)   <span class="c"># drop words in only 1 review</span>
+X = vec.<span class="f">fit_transform</span>(reviews.review_text)
+X.shape                         <span class="c"># (1276, 87)</span>
+vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">A word appears in <b>every</b> review in the corpus. What is its TF-IDF score (with idf = log(N/df))?</div>
+        <ol class="options">
+          <li><b>A</b>The highest of all words</li>
+          <li><b>B</b>Equal to its count</li>
+          <li class="correct fragment" data-step="1"><b>C</b>0 in every review</li>
+          <li><b>D</b>1 in every review</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w09/check-idf-curve.svg" alt="idf against the number of reviews containing a word, log scale: a falling straight line from 3.1 at df = 1 to 0 at df = 1,276; แพง and ช้า sit high, มาก and อร่อย low"></figure>
+        <p class="small mt">idf falls as df grows. At df = N: idf = log(N/N) = log 1 = <b>0</b>, so tf × 0 = 0. A word everyone uses cannot tell reviews apart.</p>
+        <p class="small muted">มาก (in 382 reviews) gets less weight than ช้า (in 47). scikit-learn adds 1 to idf, so there such a word gets the lowest score instead of exactly 0.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What TF-IDF shows: words that mark complaints</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="small"><b>1–2 star reviews</b>: highest average TF-IDF</p>
+        <div class="probs">
+          <div class="p"><b>ไม่</b><div class="bar" style="width:100%;background:var(--chula-pink)"></div><span>0.13</span></div>
+          <div class="p"><b>ช้า</b><div class="bar" style="width:81%;background:var(--chula-pink)"></div><span>0.11</span></div>
+          <div class="p"><b>ปรับปรุง</b><div class="bar" style="width:58%;background:var(--chula-pink)"></div><span>0.08</span></div>
+          <div class="p"><b>กล่อง</b><div class="bar" style="width:51%;background:var(--chula-pink)"></div><span>0.07</span></div>
+          <div class="p"><b>แพง</b><div class="bar" style="width:49%;background:var(--chula-pink)"></div><span>0.07</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="small"><b>4–5 star reviews</b></p>
+        <div class="probs">
+          <div class="p"><b>มาก</b><div class="bar" style="width:95%"></div><span>0.13</span></div>
+          <div class="p"><b>อร่อย</b><div class="bar" style="width:86%"></div><span>0.12</span></div>
+          <div class="p"><b>สั่ง</b><div class="bar" style="width:80%"></div><span>0.11</span></div>
+          <div class="p"><b>ไว</b><div class="bar" style="width:69%"></div><span>0.09</span></div>
+          <div class="p"><b>ส่ง</b><div class="bar" style="width:65%"></div><span>0.09</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="small muted mt fragment">The top complaint word is <b>ไม่</b>, the word the default stopword list removes. Complaints are about <b>slow delivery, boxes and price</b>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check</h2>
+  <div class="content">
+    <div class="cols wide-left">
+      <div class="poll">
+        <div class="question" style="font-size:24px">In the 1–2 star reviews, ช้า has average TF-IDF <b>0.11</b>. Which statement is correct?</div>
+        <ol class="options">
+          <li><b>A</b>11% of complaints mention ช้า</li>
+          <li><b>B</b>ช้า appears 0.11 times per complaint</li>
+          <li class="correct fragment" data-step="1"><b>C</b>ช้า ranks high among complaint words; to get a share, count the reviews</li>
+          <li><b>D</b>ช้า makes up 11% of all words in complaints</li>
+        </ol>
+      </div>
+      <div class="fragment" data-step="2">
+        <figure class="fig"><img src="assets/fig/w09/check-tfidf-vs-share.svg" alt="Top five complaint words: average TF-IDF 0.13, 0.11, 0.08, 0.07, 0.07 beside the share of the 232 complaints that contain them: 29%, 19%, 17%, 15%, 11%"></figure>
+        <p class="small mt">TF-IDF is a <b>weight with no unit</b>: count × idf, then each review is scaled to length 1. It is good for <b>ranking</b> words.</p>
+        <p class="small muted">To tell the owner "how many", count: ช้า is in <b>19%</b> of the 232 complaints, not 11%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== PART 6: N-GRAMS + CLOUDS (~13 min) -->
+<section class="slide divider" data-title="Word counts, n-grams and word clouds">
+  <p class="tagline">Count pairs of words to keep some of the order.</p>
+</section>
+
+<section class="slide">
+  <h2>n-grams: pairs of neighbouring words</h2>
+  <div class="content">
+    <div class="tokens" style="font-size:24px"><span class="tok">ไม่</span><span class="tok">อร่อย</span><span class="tok">เลย</span></div>
+    <p class="small mt">bigrams (n = 2):</p>
+    <div class="tokens" style="font-size:24px"><span class="tok">ไม่ อร่อย</span><span class="tok">อร่อย เลย</span></div>
+    <div class="cols mt">
+      <div>
+        <p class="small"><b>Top bigrams in our reviews</b></p>
+        <table class="dt full" style="font-size:18px">
+          <tr><th>bigram</th><th>count</th></tr>
+          <tr><td>ส่ง ไว</td><td>235</td></tr>
+          <tr><td>ไว มาก</td><td>135</td></tr>
+          <tr><td>ชอบ มาก</td><td>131</td></tr>
+          <tr><td>อร่อย มาก</td><td>111</td></tr>
+          <tr class="hit"><td>ไม่ อร่อย</td><td>13</td></tr>
+        </table>
+      </div>
+      <ul class="clean small">
+        <li>"ไม่ อร่อย" stays one feature: the negation is kept</li>
+        <li>Cost: many more columns, most of them rare</li>
+        <li><code>TfidfVectorizer(ngram_range=(1, 2))</code> uses words and pairs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Word clouds: what they hide</h2>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="small"><b>Top 8 words after cleaning</b> (a bar chart)</p>
+        <div class="probs">
+          <div class="p"><b>มาก</b><div class="bar" style="width:100%"></div><span>439</span></div>
+          <div class="p"><b>อร่อย</b><div class="bar" style="width:68%"></div><span>300</span></div>
+          <div class="p"><b>ส่ง</b><div class="bar" style="width:63%"></div><span>278</span></div>
+          <div class="p"><b>ไว</b><div class="bar" style="width:54%"></div><span>235</span></div>
+          <div class="p"><b>สั่ง</b><div class="bar" style="width:50%"></div><span>220</span></div>
+          <div class="p"><b>ขอบคุณ</b><div class="bar" style="width:42%"></div><span>186</span></div>
+          <div class="p"><b>ซื้อ</b><div class="bar" style="width:40%"></div><span>174</span></div>
+          <div class="p"><b>ชอบ</b><div class="bar" style="width:30%"></div><span>131</span></div>
+        </div>
+      </div>
+      <div class="block alert">
+        <div class="block-title">A word cloud…</div>
+        <div class="block-body">
+          <ul class="clean small">
+            <li>makes <b>long words look bigger</b> (ขอบคุณ vs ไว)</li>
+            <li>has no axis, so sizes are <b>hard to compare</b></li>
+            <li>loses <b>negation</b>: ไม่ and อร่อย appear apart</li>
+            <li>mixes all reviews: show <b>1–2 star and 4–5 star separately</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Exit ticket</h2>
+  <div class="content top">
+    <div class="poll">
+      <div class="question" style="font-size:22px">1. Which step must come before tokenizing "ของมาช้าาาาา"?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>TF-IDF</li><li><b>B</b>stopwords</li><li class="correct fragment" data-step="1"><b>C</b>cleaning repeats</li><li><b>D</b>n-grams</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">2. Which word should you <b>keep</b> when you study complaints?</div>
+      <ol class="options" style="grid-template-columns:repeat(4,1fr);gap:10px">
+        <li><b>A</b>ค่ะ</li><li><b>B</b>ที่</li><li class="correct fragment" data-step="1"><b>C</b>ไม่</li><li><b>D</b>และ</li>
+      </ol>
+      <div class="question mt" style="font-size:22px">3. In TF-IDF, a word gets a high score in a review when it is…</div>
+      <ol class="options" style="grid-template-columns:repeat(2,1fr);gap:10px">
+        <li><b>A</b>common in this review and common everywhere</li><li class="correct fragment" data-step="1"><b>B</b>common in this review and rare in others</li>
+        <li><b>C</b>rare in this review</li><li><b>D</b>long</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Today in one slide</h2>
+  <div class="content">
+    <div class="cols">
+      <ol class="steps done">
+        <li><span>Clean with regex, and count matches before and after</span></li>
+        <li><span>Normalise: the same word must be the same characters</span></li>
+        <li><span>Thai needs a word tokenizer; log the engine you use</span></li>
+        <li><span>Remove stopwords with a keep list for your question</span></li>
+        <li><span>TF-IDF: frequent in this review, rare in others</span></li>
+      </ol>
+      <div>
+        <div class="block info">
+          <div class="block-title">Project 2</div>
+          <div class="block-body small">Clean your text column the same way, and add each step to your preprocessing log. Clean dataset + log are due next week.</div>
+        </div>
+        <div class="block example mt">
+          <div class="block-title">Next week</div>
+          <div class="block-body small">87 columns cannot be plotted. We draw the TF-IDF table as a 2D map with PCA, t-SNE and UMAP.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/math.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>
