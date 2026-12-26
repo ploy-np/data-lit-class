@@ -15,7 +15,7 @@
 <div class="stage">
 
 <!-- ===================================================== TITLE -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2301266 Elementary Data Literacy · Week 10</div>
@@ -28,7 +28,7 @@
 </section>
 
 <!-- ===================================================== PART 1: HOOK + DIGITS (~16 min) -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>"Can we see our customers and our reviews?"</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -48,7 +48,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -61,7 +61,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>Three methods, one goal</h2>
   <div class="content">
     <div class="flow">
@@ -79,11 +79,11 @@
   </div>
 </section>
 
-<section class="slide divider" data-title="Warm-up: a digit is 64 numbers">
+<section class="slide divider" data-title="Warm-up: a digit is 64 numbers" data-note="n005">
   <p class="tagline">We start with data where we know the right answer.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>A handwritten digit is 64 numbers</h2>
   <div class="content">
     <div class="cols" style="grid-template-columns:auto 1fr;gap:56px">
@@ -113,7 +113,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>Too many columns: three problems</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -126,11 +126,11 @@
 </section>
 
 <!-- ===================================================== PART 2: PCA (~25 min) -->
-<section class="slide divider" data-title="PCA: principal component analysis">
+<section class="slide divider" data-title="PCA: principal component analysis" data-note="n008">
   <p class="tagline">Turn the axes to where the data spreads most.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>The idea: the direction of the largest spread</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -145,7 +145,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>PCA in four steps</h2>
   <div class="content">
     <div class="flow">
@@ -164,7 +164,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Why eigenvectors? PCA as an optimisation</h2>
   <div class="content">
     <ul class="clean small">
@@ -180,7 +180,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Worked example: a 2 × 2 covariance</h2>
   <div class="content">
     <div class="cols">
@@ -209,7 +209,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>How much does each PC keep?</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -224,7 +224,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>The digits in PC1 and PC2</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -245,7 +245,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Back to the shop: PCA on customers</h2>
   <div class="content">
     <figure class="fig"><img src="assets/fig/w10/customers-pca-scaling.svg" alt="Two PCA plots of 849 customers. Without scaling PC1 explains 100%; with scaling PC1 explains 41% and loyal, gift and one-time customers separate"></figure>
@@ -256,7 +256,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>Loadings: what each PC is made of</h2>
   <div class="content">
     <div class="cols">
@@ -283,7 +283,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -305,7 +305,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>Live demo 2: PCA on digits and customers</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -332,7 +332,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -355,7 +355,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
 </section>
 
 <!-- ===================================================== BREAK -->
-<section class="slide plain" style="background:var(--surface)">
+<section class="slide plain" style="background:var(--surface)" data-note="n020">
   <div class="content" style="align-items:center;text-align:center">
     <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
     <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
@@ -365,11 +365,11 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
 </section>
 
 <!-- ===================================================== PART 3: t-SNE (~17 min) -->
-<section class="slide divider" data-title="t-SNE: keep the neighbours together">
+<section class="slide divider" data-title="t-SNE: keep the neighbours together" data-note="n021">
   <p class="tagline">Forget the far points; place near points near.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>t-SNE in three steps</h2>
   <div class="content">
     <ol class="exlist">
@@ -384,7 +384,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>t-SNE in symbols</h2>
   <div class="content">
     <div class="cols">
@@ -409,7 +409,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -431,7 +431,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2>Perplexity: how many neighbours each point looks at</h2>
   <div class="content">
     <figure class="fig"><img src="assets/fig/w10/digits-tsne-perplexity.svg" alt="t-SNE of the digits at perplexity 5, 30 and 100"></figure>
@@ -443,7 +443,7 @@ pd.<span class="f">DataFrame</span>(pca.components_.T,
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>Live demo 3: t-SNE on the digits</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -468,7 +468,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -485,11 +485,11 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
 </section>
 
 <!-- ===================================================== PART 4: UMAP (~11 min) -->
-<section class="slide divider" data-title="UMAP: a neighbour graph, then a layout">
+<section class="slide divider" data-title="UMAP: a neighbour graph, then a layout" data-note="n028">
   <p class="tagline">Similar idea to t-SNE, faster, with two settings to know.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>UMAP in two steps</h2>
   <div class="content">
     <div class="cols">
@@ -506,7 +506,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>The same digits, three methods</h2>
   <div class="content">
     <figure class="fig"><img src="assets/fig/w10/digits-three-methods.svg" alt="The digits mapped with PCA, t-SNE and UMAP"></figure>
@@ -520,11 +520,11 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
 </section>
 
 <!-- ===================================================== PART 5: READING MAPS (~15 min) -->
-<section class="slide divider" data-title="Reading a 2D map correctly">
+<section class="slide divider" data-title="Reading a 2D map correctly" data-note="n031">
   <p class="tagline">The most important part of today.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>Three tests where we know the truth</h2>
   <div class="content">
     <figure class="fig"><img src="assets/fig/w10/tsne-traps.svg" alt="Three t-SNE results: two groups of very different spread drawn the same size; three groups at unequal distances drawn at similar distances; random noise drawn as small clumps"></figure>
@@ -536,7 +536,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>What you can and cannot read from a t-SNE or UMAP map</h2>
   <div class="content">
     <div class="cols stretch">
@@ -562,7 +562,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>Your turn: what can you conclude?</h2>
   <div class="content top">
     <figure class="fig"><img src="assets/fig/w10/digits-three-methods.svg" alt="The digits mapped with PCA, t-SNE and UMAP" style="max-height:190px"></figure>
@@ -576,7 +576,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -593,11 +593,11 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
 </section>
 
 <!-- ===================================================== PART 6: REVIEWS MAP (~14 min) -->
-<section class="slide divider" data-title="Back to the shop: a map of the reviews">
+<section class="slide divider" data-title="Back to the shop: a map of the reviews" data-note="n036">
   <p class="tagline">From the Week 9 TF-IDF table to a picture of what customers say.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>All 1,276 reviews, coloured by stars</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -612,7 +612,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>Zoom in: only the complaints</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -631,7 +631,7 @@ X30 = <span class="f">PCA</span>(n_components=<span class="n">30</span>).<span c
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Live demo 5: from reviews to a map</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -658,7 +658,7 @@ reviews[U[:, <span class="n">0</span>] &gt; <span class="n">8</span>].review_tex
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Common mistakes</h2>
   <div class="content">
     <table class="dt full compare">
@@ -673,7 +673,7 @@ reviews[U[:, <span class="n">0</span>] &gt; <span class="n">8</span>].review_tex
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n041">
   <h2>Exit ticket</h2>
   <div class="content top">
     <div class="poll">
@@ -693,7 +693,7 @@ reviews[U[:, <span class="n">0</span>] &gt; <span class="n">8</span>].review_tex
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n042">
   <h2>Today in one slide</h2>
   <div class="content">
     <div class="cols">

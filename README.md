@@ -34,11 +34,19 @@ The next class is highlighted automatically. To preview another date, add `?toda
 
 Each deck is one HTML file (`w08-preprocessing.html`, `w09-text-preprocessing.html`, `w10-dim-reduction.html`). Open it in a browser, locally or on the site.
 
-**Keys:** → / space next step, ← back, **N** speaker notes (with minutes per section), **O** overview of all slides, **P** print view, **F** full screen. Slides advance one fragment at a time; quick-check answers appear on the next →.
+**Keys:** → / space next step, ← back, **N** speaker notes (only in the teacher's local copy, see below), **O** overview of all slides, **P** print view, **F** full screen. Slides advance one fragment at a time; quick-check answers appear on the next →.
 
-**New deck.** Copy an existing deck and keep the structure: `<section class="slide">` per frame, `class="divider" data-title="..."` for section dividers (the roadmap builds itself), `class="fragment"` for step-by-step reveals, and `<aside class="notes">` for notes. Add a `materials:` link in `schedule/<semester>.txt` and a card in `index.html` (copy an `<article class="ch">`).
+**New deck.** Copy an existing deck and keep the structure: `<section class="slide">` per frame, `class="divider" data-title="..."` for section dividers (the roadmap builds itself), `class="fragment"` for step-by-step reveals, and `<aside class="notes">` for draft notes, which `python3 tools/split_notes.py` moves out before you commit. Add a `materials:` link in `schedule/<semester>.txt` and a card in `index.html` (copy an `<article class="ch">`).
 
 **PDF for students.** `./make-pdf.sh w08-preprocessing` (needs Google Chrome) writes `pdf/w08-preprocessing.pdf`; with no argument it builds every `wNN-*.html`.
+
+## Speaker notes are private
+The notes are not in the public slides. They live in `speaker-notes/<deck>.js`, which git ignores, so they never reach GitHub or the class site. **N** works only when you open a deck from the folder on the teacher's computer; on the public site there are no notes and no notes button.
+
+- **Change a note:** edit `speaker-notes/<deck>.js`. The key (`n012`) matches `data-note="n012"` on the slide.
+- **Add notes to a new slide:** write `<aside class="notes">…</aside>` in the slide, then run `python3 tools/split_notes.py` before committing. It moves the note to the private file.
+- **Never** use `git add -f` on `speaker-notes/`. A pre-commit hook on the teacher's computer blocks notes from being committed. A new clone does not have the hook or the notes.
+- Git does not back the notes up. The only copies are on the teacher's computer and wherever odrive syncs them.
 
 ## Data and figures
 

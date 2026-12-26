@@ -3,7 +3,7 @@
    Markup:  <body class="deck" data-author="…" data-footer="…" data-pdf="pdf/x.pdf" data-home="index.html">
               <div class="stage"> <section class="slide">…</section> … </div>
    Keys:    → / Space / PgDn  next      ← / PgUp  previous     Home / End
-            O overview   F fullscreen   N speaker notes   P print / save PDF   H or Esc  course home
+            O overview   F fullscreen   N speaker notes (local copy only)   P print / save PDF   H or Esc  course home
    ========================================================================= */
 (function () {
   "use strict";
@@ -37,7 +37,6 @@
   var dividers = slides.filter(function (s) { return s.classList.contains("divider"); });
   dividers.forEach(function (d, k) {
     var tagline = d.querySelector(".tagline");
-    var notes = d.querySelector("aside.notes");
     var road = dividers.map(function (o, j) {
       return '<li class="' + (j === k ? "current" : "") + '"><b>' + pad(j + 1) + "</b>" + o.getAttribute("data-title") + "</li>";
     }).join("");
@@ -47,7 +46,6 @@
       "<h1>" + d.getAttribute("data-title") + "</h1>" +
       (tagline ? tagline.outerHTML : "") +
       '<ol class="roadmap">' + road + "</ol></div></div>";
-    if (notes) d.appendChild(notes);
   });
 
   /* ---------- footers ---------- */
@@ -232,7 +230,6 @@
     '<button data-act="next" title="Next (→)">' + icon("right") + "</button>" +
     '<span class="sep"></span>' +
     '<button data-act="overview" title="All slides (O)">' + icon("grid") + "</button>" +
-    '<button data-act="notes" title="Speaker notes (N)">' + icon("notes") + "</button>" +
     (pdf ? '<a href="' + pdf + '" download title="Download PDF">' + icon("pdf") + "</a>" : "") +
     '<button data-act="print" title="Print / save as PDF (P)">' + icon("printer") + "</button>" +
     '<button data-act="full" title="Fullscreen (F)">' + icon("expand") + "</button>";
@@ -257,6 +254,29 @@
   document.addEventListener("mousemove", wake);
   wake();
 
+  /* ---------- private speaker notes ----------
+     speaker-notes/<deck>.js is git-ignored, so notes exist only in the teacher's own folder.
+     Opened from there, the N key and the notes button appear; the public site never asks for the file. */
+  var notes = null;
+  function showNote() {
+    if (!notes) return;
+    var n = notes[slides[idx].getAttribute("data-note")];
+    notesPanel.innerHTML = "<h4>SPEAKER NOTES · SLIDE " + (idx + 1) + "</h4>" + (n || "<em>No notes.</em>");
+  }
+  if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    var deck = location.pathname.split("/").pop().replace(/\.html$/, "");
+    var ns = document.createElement("script");
+    ns.src = "speaker-notes/" + deck + ".js";
+    ns.onload = function () {
+      notes = window.SPEAKER_NOTES || null;
+      if (!notes) return;
+      bar.querySelector('[data-act="overview"]').insertAdjacentHTML("afterend",
+        '<button data-act="notes" title="Speaker notes (N)">' + icon("notes") + "</button>");
+      showNote();
+    };
+    document.head.appendChild(ns);
+  }
+
   /* ---------- navigation ---------- */
   function go(i, atEnd) {
     i = Math.max(0, Math.min(slides.length - 1, i));
@@ -265,8 +285,7 @@
     setStep(slides[i], atEnd ? steps(slides[i]).length : 0);
     try { history.replaceState(null, "", location.pathname + location.search + "#" + (i + 1)); } catch (e) { /* ignore */ }
     progress.style.width = (slides.length > 1 ? (i / (slides.length - 1)) * 100 : 100) + "%";
-    var n = slides[i].querySelector("aside.notes");
-    notesPanel.innerHTML = "<h4>SPEAKER NOTES · SLIDE " + (i + 1) + "</h4>" + (n ? n.innerHTML : "<em>No notes.</em>");
+    showNote();
   }
   function next() {
     var s = slides[idx];
@@ -284,7 +303,7 @@
     fit();
     if (on) slides[idx].scrollIntoView({ block: "center" });
   }
-  function toggleNotes() { body.classList.toggle("show-notes"); }
+  function toggleNotes() { if (notes) body.classList.toggle("show-notes"); }
   function toggleFull() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
     else document.exitFullscreen && document.exitFullscreen();

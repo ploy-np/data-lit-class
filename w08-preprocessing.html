@@ -15,7 +15,7 @@
 <div class="stage">
 
 <!-- ===================================================== TITLE -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2301266 Elementary Data Literacy · Week 8</div>
@@ -28,7 +28,7 @@
 </section>
 
 <!-- ===================================================== HOOK (~8 min) -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>"Bangkok sales fell by half last month"</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -45,7 +45,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>Our data for weeks 8–10: Baan Khanom (บ้านขนม)</h2>
   <div class="content">
     <p class="small muted mb">A small online shop that sells Thai desserts, dried fruit, tea and gift boxes. The data is synthetic but built from real problems.</p>
@@ -64,7 +64,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -77,7 +77,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n005">
   <h2>The preprocessing pipeline</h2>
   <div class="content">
     <div class="flow">
@@ -99,11 +99,11 @@
 </section>
 
 <!-- ===================================================== PART 1: PROFILE (~12 min) -->
-<section class="slide divider" data-title="Profile: look before you change anything">
+<section class="slide divider" data-title="Profile: look before you change anything" data-note="n006">
   <p class="tagline">Five questions to ask every table.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>Five questions to ask every table</h2>
   <div class="content">
     <div class="cols c3 stretch" style="grid-template-columns:repeat(5,1fr);gap:16px">
@@ -116,7 +116,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>First look at <code>orders_shopee.csv</code></h2>
   <div class="content">
     <table class="dt full" style="font-size:16px">
@@ -135,7 +135,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Live demo 1: profile in four lines</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -159,7 +159,7 @@ df[<span class="s">"qty"</span>].<span class="f">value_counts</span>()     <span
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Which column identifies one row?</h2>
   <div class="content">
     <div class="cols">
@@ -187,7 +187,7 @@ df[<span class="s">"qty"</span>].<span class="f">value_counts</span>()     <span
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -204,11 +204,11 @@ df[<span class="s">"qty"</span>].<span class="f">value_counts</span>()     <span
 </section>
 
 <!-- ===================================================== PART 2: CLEAN (~27 min) -->
-<section class="slide divider" data-title="Clean: one rule per problem">
+<section class="slide divider" data-title="Clean: one rule per problem" data-note="n012">
   <p class="tagline">Write the rule down, apply it to the whole column, count what changed.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>What we found, and the rule for each</h2>
   <div class="content">
     <table class="dt full compare">
@@ -223,7 +223,7 @@ df[<span class="s">"qty"</span>].<span class="f">value_counts</span>()     <span
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>1 · Missing values in disguise</h2>
   <div class="content">
     <div class="cols">
@@ -248,7 +248,7 @@ df[<span class="s">"qty"</span>].<span class="f">isna</span>().<span class="f">s
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>2 · Messy text: seven ways to write Bangkok</h2>
   <div class="content">
     <div class="tokens" style="font-size:26px">
@@ -267,7 +267,7 @@ df[<span class="s">"province"</span>] = df[<span class="s">"province"</span>].st
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>Side case: fuzzy matching can join the wrong places</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -296,7 +296,7 @@ df[<span class="s">"province"</span>] = df[<span class="s">"province"</span>].st
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>3 · True/false written eight ways</h2>
   <div class="content">
     <div class="cols">
@@ -320,7 +320,7 @@ NO  = {<span class="s">"n"</span>, <span class="s">"no"</span>, <span class="s">
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>4 · Dates: three formats and two calendars</h2>
   <div class="content">
     <table class="dt full compare">
@@ -352,7 +352,7 @@ FORMATS = [<span class="s">"%Y-%m-%d"</span>, <span class="s">"%d/%m/%Y %H:%M"</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>5 · Numbers stored as text</h2>
   <div class="content">
     <div class="tokens"><span class="tok">747.00</span><span class="tok">1,180</span><span class="tok">฿2,950</span><span class="tok">237 บาท</span></div>
@@ -371,7 +371,7 @@ df[<span class="s">"total"</span>] = pd.<span class="f">to_numeric</span>(clean)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>6 · Duplicates: find the cause first</h2>
   <div class="content">
     <div class="cols">
@@ -392,7 +392,7 @@ df[<span class="s">"total"</span>] = pd.<span class="f">to_numeric</span>(clean)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>Your turn: spot the trap in the LINE export</h2>
   <div class="content">
     <table class="dt full" style="font-size:17px">
@@ -411,7 +411,7 @@ df[<span class="s">"total"</span>] = pd.<span class="f">to_numeric</span>(clean)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Live demo 2: clean both exports</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -437,7 +437,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -454,11 +454,11 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
 </section>
 
 <!-- ===================================================== PART 3: MISSING + OUTLIERS (~12 min) -->
-<section class="slide divider" data-title="Missing values and outliers">
+<section class="slide divider" data-title="Missing values and outliers" data-note="n024">
   <p class="tagline">Drop, fill or flag: decide from why the value is missing or extreme.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2>Why is the value missing?</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -482,7 +482,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>Drop, fill or flag: our three cases</h2>
   <div class="content">
     <table class="dt full compare">
@@ -498,7 +498,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Outliers: an error or a real extreme?</h2>
   <div class="content">
     <div class="cols">
@@ -522,7 +522,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Side case: PM2.5 station readings</h2>
   <div class="content">
     <div class="cols">
@@ -543,7 +543,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -566,7 +566,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
 </section>
 
 <!-- ===================================================== BREAK -->
-<section class="slide plain" style="background:var(--surface)">
+<section class="slide plain" style="background:var(--surface)" data-note="n030">
   <div class="content" style="align-items:center;text-align:center">
     <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
     <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
@@ -576,11 +576,11 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
 </section>
 
 <!-- ===================================================== PART 4: INTEGRATE (~19 min) -->
-<section class="slide divider" data-title="Integrate: stack and join">
+<section class="slide divider" data-title="Integrate: stack and join" data-note="n031">
   <p class="tagline">Check the number of rows after every step.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>Tidy data: the shape we want</h2>
   <div class="content">
     <div class="cols">
@@ -603,7 +603,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>Stack or join?</h2>
   <div class="content">
     <div class="cols">
@@ -630,7 +630,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>Four join types, one small example</h2>
   <div class="content">
     <div class="cols" style="grid-template-columns:1fr 1fr 1.4fr;gap:24px;align-items:start">
@@ -654,7 +654,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>The join trap: duplicate keys multiply rows</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -678,7 +678,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>Your turn: predict the row count</h2>
   <div class="content">
     <div class="cols" style="grid-template-columns:1fr 1.25fr;gap:40px">
@@ -703,7 +703,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>The same join in SQL</h2>
   <div class="content">
     <div class="cols">
@@ -727,7 +727,7 @@ sp[<span class="s">"is_gift"</span>] = sp[<span class="s">"is_gift"</span>].<spa
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>Live demo 3: one clean orders table</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -755,7 +755,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -771,7 +771,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Back to the question: did Bangkok sales fall?</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -789,11 +789,11 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
 </section>
 
 <!-- ===================================================== PART 5: TRANSFORM (~20 min) -->
-<section class="slide divider" data-title="Transform: scale, log and encode">
+<section class="slide divider" data-title="Transform: scale, log and encode" data-note="n041">
   <p class="tagline">Put columns on comparable scales, and turn categories into numbers correctly.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n042">
   <h2>Why transform? One table per customer</h2>
   <div class="content">
     <table class="dt full compare">
@@ -810,7 +810,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n043">
   <h2>Scaling: min-max and z-score</h2>
   <div class="content">
     <div class="cols">
@@ -833,7 +833,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n044">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -855,7 +855,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n045">
   <h2>Log transform for skewed amounts</h2>
   <div class="content">
     <div class="cols">
@@ -876,7 +876,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n046">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -898,7 +898,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n047">
   <h2>Binning and encoding categories</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -925,7 +925,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n048">
   <h2>Feature selection vs feature extraction</h2>
   <div class="content">
     <div class="cols">
@@ -945,7 +945,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n049">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -962,11 +962,11 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
 </section>
 
 <!-- ===================================================== PART 6: LOG (~8 min) -->
-<section class="slide divider" data-title="The preprocessing log">
+<section class="slide divider" data-title="The preprocessing log" data-note="n050">
   <p class="tagline">If it is not in the log, nobody can repeat it, including you next week.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n051">
   <h2>What one log entry looks like</h2>
   <div class="content">
     <table class="dt full" style="font-size:16px">
@@ -983,7 +983,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n052">
   <h2>Exit ticket</h2>
   <div class="content top">
     <div class="poll">
@@ -1003,7 +1003,7 @@ full = orders.<span class="f">merge</span>(cust, on=<span class="s">"customer_id
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n053">
   <h2>Today in one slide</h2>
   <div class="content">
     <div class="cols">

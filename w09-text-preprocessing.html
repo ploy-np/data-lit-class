@@ -15,7 +15,7 @@
 <div class="stage">
 
 <!-- ===================================================== TITLE -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2301266 Elementary Data Literacy · Week 9</div>
@@ -28,7 +28,7 @@
 </section>
 
 <!-- ===================================================== HOOK (~8 min) -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>"What do customers talk about most?"</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -52,7 +52,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>What the reviews really look like</h2>
   <div class="content">
     <table class="dt full" style="font-size:19px">
@@ -71,7 +71,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -84,7 +84,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n005">
   <h2>The text pipeline</h2>
   <div class="content">
     <div class="flow">
@@ -109,11 +109,11 @@
 </section>
 
 <!-- ===================================================== PART 1: REGEX (~20 min) -->
-<section class="slide divider" data-title="Clean with regular expressions">
+<section class="slide divider" data-title="Clean with regular expressions" data-note="n006">
   <p class="tagline">A pattern that describes the text you want to find.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>Regular expressions: the pieces you need</h2>
   <div class="content">
     <table class="dt full compare">
@@ -128,7 +128,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Cleaning one review, step by step</h2>
   <div class="content">
     <div class="derive" style="font-size:22px;row-gap:10px">
@@ -145,7 +145,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>A trap: <code>\b</code> does not work with Thai</h2>
   <div class="content">
     <div class="cols">
@@ -167,7 +167,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Your turn: write the regex</h2>
   <div class="content">
     <p class="small muted">Side case: complaints sent to a city service (Traffy Fondue style). Example:</p>
@@ -181,7 +181,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Live demo 1: one cleaning function</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -207,7 +207,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -224,11 +224,11 @@
 </section>
 
 <!-- ===================================================== PART 2: NORMALISE (~7 min) -->
-<section class="slide divider" data-title="Normalise">
+<section class="slide divider" data-title="Normalise" data-note="n013">
   <p class="tagline">Make the same word look the same.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>Same word, different characters</h2>
   <div class="content">
     <table class="dt full compare">
@@ -243,7 +243,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -260,11 +260,11 @@
 </section>
 
 <!-- ===================================================== PART 3: TOKENIZE (~17 min) -->
-<section class="slide divider" data-title="Tokenize: split text into words">
+<section class="slide divider" data-title="Tokenize: split text into words" data-note="n016">
   <p class="tagline">English has spaces between words. Thai does not.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Why <code>split()</code> fails on Thai</h2>
   <div class="content">
     <p class="small muted">English: spaces mark the words.</p>
@@ -277,7 +277,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>How a dictionary tokenizer works</h2>
   <div class="content">
     <ul class="clean small">
@@ -293,7 +293,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Two traps of word splitting</h2>
   <div class="content">
     <div class="cols stretch">
@@ -313,7 +313,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>Your turn: split by hand, then check</h2>
   <div class="content">
     <ol class="exlist">
@@ -325,7 +325,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>Live demo 2: tokenize the reviews</h2>
   <div class="content">
     <div class="cols wide-right">
@@ -352,7 +352,7 @@ words = <span class="f">dict_trie</span>(<span class="f">set</span>(<span class=
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -369,7 +369,7 @@ words = <span class="f">dict_trie</span>(<span class="f">set</span>(<span class=
 </section>
 
 <!-- ===================================================== BREAK -->
-<section class="slide plain" style="background:var(--surface)">
+<section class="slide plain" style="background:var(--surface)" data-note="n023">
   <div class="content" style="align-items:center;text-align:center">
     <div style="font-size:72px;color:var(--chula-pink)"><i data-icon="clock"></i></div>
     <h1 style="font-size:60px;margin:10px 0 0;color:var(--chula-pink)">Break</h1>
@@ -379,11 +379,11 @@ words = <span class="f">dict_trie</span>(<span class="f">set</span>(<span class=
 </section>
 
 <!-- ===================================================== PART 4: STOPWORDS (~11 min) -->
-<section class="slide divider" data-title="Stopwords, stemming and lemmatization">
+<section class="slide divider" data-title="Stopwords, stemming and lemmatization" data-note="n024">
   <p class="tagline">Remove words that carry no meaning for your question, and only those.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2>Stopwords: very common words</h2>
   <div class="content">
     <div class="cols">
@@ -401,7 +401,7 @@ words = <span class="f">dict_trie</span>(<span class="f">set</span>(<span class=
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>The trap: the list deletes the complaint</h2>
   <div class="content">
     <table class="dt full compare">
@@ -419,7 +419,7 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Stemming and lemmatization (English)</h2>
   <div class="content">
     <div class="cols">
@@ -441,7 +441,7 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Quick check</h2>
   <div class="content">
     <div class="poll">
@@ -458,11 +458,11 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
 </section>
 
 <!-- ===================================================== PART 5: TF-IDF (~25 min) -->
-<section class="slide divider" data-title="From words to numbers: bag-of-words and TF-IDF">
+<section class="slide divider" data-title="From words to numbers: bag-of-words and TF-IDF" data-note="n029">
   <p class="tagline">One row per review, one column per word.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>Bag-of-words: count each word in each review</h2>
   <div class="content">
     <div class="cols" style="grid-template-columns:0.8fr 1.4fr">
@@ -486,7 +486,7 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n031">
   <h2>TF-IDF: frequent here, rare elsewhere</h2>
   <div class="content">
     <div class="eq">
@@ -502,7 +502,7 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>Your turn: compute the TF-IDF table</h2>
   <div class="content">
     <table class="dt full compare" style="text-align:center">
@@ -519,7 +519,7 @@ STOP = (<span class="f">set</span>(<span class="f">thai_stopwords</span>()) - KE
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>The real table: 1,276 reviews × 87 words</h2>
   <div class="content">
     <div class="cols">
@@ -540,7 +540,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -562,7 +562,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>What TF-IDF shows: words that mark complaints</h2>
   <div class="content">
     <div class="cols">
@@ -591,7 +591,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>Quick check</h2>
   <div class="content">
     <div class="cols wide-left">
@@ -614,11 +614,11 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
 </section>
 
 <!-- ===================================================== PART 6: N-GRAMS + CLOUDS (~13 min) -->
-<section class="slide divider" data-title="Word counts, n-grams and word clouds">
+<section class="slide divider" data-title="Word counts, n-grams and word clouds" data-note="n037">
   <p class="tagline">Count pairs of words to keep some of the order.</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>n-grams: pairs of neighbouring words</h2>
   <div class="content">
     <div class="tokens" style="font-size:24px"><span class="tok">ไม่</span><span class="tok">อร่อย</span><span class="tok">เลย</span></div>
@@ -645,7 +645,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Word clouds: what they hide</h2>
   <div class="content">
     <div class="cols">
@@ -677,7 +677,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Exit ticket</h2>
   <div class="content top">
     <div class="poll">
@@ -698,7 +698,7 @@ vec.<span class="f">get_feature_names_out</span>()[:<span class="n">10</span>]</
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n041">
   <h2>Today in one slide</h2>
   <div class="content">
     <div class="cols">
