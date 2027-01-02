@@ -1,0 +1,178 @@
+# =====================================================================
+#  WEEKLY SCHEDULE: 2301266 Elementary Data Literacy, semester 2026-2nd
+#  This is the only file to edit during the semester. On github.com,
+#  click the pencil icon, edit, then "Commit changes". The page updates
+#  in about a minute; refresh it.
+#
+#  HOW TO WRITE IT
+#  - A line of three dashes  ---  starts a new week.
+#  - Each field is   key: value
+#  - Lines starting with "- " are list items under the key above them.
+#  - Links:  [text](https://...)    Bold:  **text**
+#  - A line starting with # is a comment and is not shown.
+#  - A link to TODO shows as "link coming soon".
+#
+#  EACH WEEK HAS TWO SESSIONS
+#    tue:        date of the Tuesday session (1 hr), e.g.  5 Jan
+#    tue-topic:  what happens on Tuesday (left out: shows "To be announced")
+#                same   Tuesday has the same topic as Friday (one merged cell)
+#    tue-kind:   break   makes Tuesday a grey "no class" row (holiday)
+#    fri:        date of the Friday session (2 hr): the lecture
+#    fri-kind:   break   makes Friday a grey "no class" row (the lecture stays on Tuesday)
+#    fri-topic:  text for that grey row, e.g.  No class
+#    lesson:     the Friday lecture (a "- " list for two topics)
+#    materials:  slides, notebooks, readings (shown under the lesson)
+#
+#  WHOLE-WEEK ROWS (no tue:/fri:)
+#    kind: break   grey row,  title: is the text,  date: 22–26 Feb
+#    kind: exam    red row,   lesson: and materials: (exam scope)
+#
+#  HEADER (this first block): semester, year, time, room, announcement
+#  year is the calendar year of the first class.
+# =====================================================================
+
+semester: 2026-2nd
+year: 2027
+time: Tuesdays (1 hr) and Fridays (2 hr)
+# room: MHMK 000
+# announcement: Shown as a yellow banner at the top of the page.
+
+---
+week: 1
+tue: 5 Jan
+tue-topic: same
+fri: 8 Jan
+lesson:
+- Introduction to Data Literacy
+- Data Collection
+
+---
+week: 2
+tue: 12 Jan
+tue-topic: same
+fri: 15 Jan
+fri-kind: break
+fri-topic: No class
+lesson: Measurements for Data Summarization
+
+---
+week: 3
+tue: 19 Jan
+tue-topic: same
+fri: 22 Jan
+lesson: Data Analytics I: EDA & Relationships (part 1)
+
+---
+week: 4
+tue: 26 Jan
+tue-topic: same
+fri: 29 Jan
+lesson: Data Analytics I: EDA & Relationships (part 2)
+
+---
+week: 5
+tue: 2 Feb
+tue-topic: same
+fri: 5 Feb
+lesson: Data Visualization & Interpretation
+
+---
+week: 6
+tue: 9 Feb
+tue-topic: same
+fri: 12 Feb
+lesson: Storytelling with Data
+
+---
+week: 7
+tue: 16 Feb
+tue-topic: same
+fri: 19 Feb
+lesson: Project 1 Presentations
+
+---
+kind: break
+date: 22–26 Feb
+title: Midterm exam week: no class
+
+---
+kind: exam
+date: 24 Feb
+lesson: Midterm Exam: Wed 24 Feb, 8:30–11:30 (room as announced by the faculty)
+materials: Weeks 1–6
+
+---
+week: 8
+tue: 2 Mar
+tue-topic: same
+fri: 5 Mar
+lesson: Data Analytics II: Preprocessing Structured Data
+materials:
+- [Slides](w08-preprocessing.html) · [PDF](pdf/w08-preprocessing.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w08-demo.ipynb)
+
+---
+week: 9
+tue: 9 Mar
+tue-topic: same
+fri: 12 Mar
+lesson: Data Analytics III: Text Data Preprocessing
+materials:
+- [Slides](w09-text-preprocessing.html) · [PDF](pdf/w09-text-preprocessing.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w09-demo.ipynb)
+
+---
+week: 10
+tue: 16 Mar
+tue-topic: same
+fri: 19 Mar
+lesson: Data Analytics IV: Dimensionality Reduction & 2D Visualization
+materials:
+- [Slides](w10-dim-reduction.html) · [PDF](pdf/w10-dim-reduction.pdf)
+- [Demo notebook (Colab)](https://colab.research.google.com/github/ploy-np/data-lit-class/blob/main/code/w10-demo.ipynb)
+- [How to Use t-SNE Effectively (Distill, 2016)](https://distill.pub/2016/misread-tsne/)
+
+---
+week: 11
+tue: 23 Mar
+tue-topic: same
+fri: 26 Mar
+lesson:
+- Data Ethics
+- Dashboard Design & Data-Informed Decision-Making
+
+---
+week: 12
+tue: 30 Mar
+tue-topic: Project 2 group test (1 hr, on paper, no devices, no AI)
+fri: 2 Apr
+lesson: Project 2 Presentations (1)
+
+---
+week: 13
+tue: 6 Apr
+tue-kind: break
+tue-topic: Chakri Day: no class
+fri: 9 Apr
+lesson: Project 2 Presentations (2)
+
+---
+week: 14
+tue: 13 Apr
+tue-kind: break
+tue-topic: Songkran: no class
+fri: 16 Apr
+lesson: Case Studies
+
+---
+week: 15
+tue: 20 Apr
+tue-topic: same
+fri: 23 Apr
+lesson: Integrated Topics in Data Science
+
+---
+kind: exam
+date: 3 May
+lesson: Final Exam: Mon 3 May, 8:30–11:30 (room as announced by the faculty)
+materials: Weeks 1–11, 14–15
